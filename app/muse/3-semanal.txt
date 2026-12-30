@@ -1,0 +1,8 @@
+Cada domingo por la tarde, revisa mis colecciones «Coruña and surroundings» y «Travel» de Instagram y añade solo los vídeos nuevos. Prográmalo como tarea recurrente.
+
+1. Lee procesados.json en el repositorio. Los códigos que aparecen en "codigos" ya están hechos: sáltalos. Salta también los que tengan un archivo en entrada/ o en entrada/errores/.
+2. Procesa los que falten, del más reciente al más antiguo, con un máximo de 20.
+3. Crea entrada/estado.json con {"total_coruna": N, "total_travel": M}, donde N y M son los elementos que tiene ahora cada colección.
+
+Avísame solo si has añadido viajes o si algo ha fallado.
+

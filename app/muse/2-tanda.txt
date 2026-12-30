@@ -1,0 +1,8 @@
+Procesa la siguiente tanda de mis viajes guardados en Instagram.
+
+1. Lee procesados.json en el repositorio. Los códigos que aparecen en "codigos" ya están hechos: sáltalos. Salta también los que tengan un archivo en entrada/ o en entrada/errores/.
+2. De los que faltan, procesa los 20 más recientes. Empieza por la colección «Coruña and surroundings» y sigue con «Travel» cuando no quede ninguno. Si te acercas a mi límite semanal, para antes y dímelo.
+3. Crea entrada/estado.json con {"total_coruna": N, "total_travel": M}, donde N y M son los elementos que tiene ahora cada colección.
+
+Al terminar dime cuántos has guardado, cuántos no eran viajes, en cuáles no se sabe el sitio, cuáles han fallado y cuántos quedan en cada colección.
+

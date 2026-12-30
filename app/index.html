@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa de escapadas</title>
+<meta name="claude:search" content="Prototipo de una guía de viajes personal con un mapa interactivo de escapadas y rutas. Se filtra por tiempo disponible, ganas y distancia, se elige una ruta en el mapa y se comparan opciones. Estilo de guía ilustrada, azul y con carteles de viaje. También: planificador de viajes, travel map, trip planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3fc4">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header id="cabecera">
+  <h1><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 1a11 11 0 0111 11c0 8-11 19-11 19S5 20 5 12A11 11 0 0116 1z"/><path fill="#ff5b35" d="M8 15l5-7 4 5 2-2 5 6a9 9 0 01-3 5H11a16 16 0 01-3-7z"/></svg><span>Mapa de escapadas</span></h1>
+  <div id="tiempos" role="group" aria-label="¿Cuánto tiempo tenéis?"></div>
+  <label class="campo" id="campo-horas"><span class="oculto">Distancia máxima</span><select id="horas"><option value="0">A cualquier distancia</option><option value="0.5">A media hora</option><option value="1">A 1 hora</option><option value="2">A 2 horas</option><option value="4.5">A 4 horas y media</option></select></label>
+  <label class="campo" id="campo-buscar"><span class="oculto">Buscar</span><input id="buscar" type="search" placeholder="Buscar un sitio" autocomplete="off"></label>
+</header>
+<main>
+  <aside id="panel" aria-label="Escapadas">
+    <button id="asa" aria-label="Subir la lista"><i></i></button>
+    <div id="panel-lista">
+      <div class="titular"><h2 id="cuenta" aria-live="polite">Escapadas</h2><button id="otra">Otra idea</button></div>
+      <div id="lista"></div>
+      <label class="interruptor"><input type="checkbox" id="solo-vistas" checked> Mostrar solo lo que se ve en el mapa</label>
+      <p class="nota">Prototipo: los sitios son reales; los reels, autores y tiempos son de ejemplo. Los carteles ocupan el lugar de las portadas de vuestros vídeos.</p>
+    </div>
+    <div id="detalle" hidden></div>
+    <div id="bandeja" hidden><div id="bandeja-fotos"></div><span id="bandeja-texto"></span><button id="vaciar">Vaciar</button><button class="boton" id="preparar">Preparar</button></div>
+  </aside>
+  <section id="zona" aria-label="Mapa">
+    <div id="mapa"></div>
+    <div id="ganas" role="group" aria-label="¿Qué os apetece?"></div>
+    <div id="vistas" role="group" aria-label="Ir a"><button data-vista="cerca">Galicia</button><button data-vista="norte">Norte</button><button data-vista="mundo">Mundo</button></div>
+    <button id="plegar" aria-expanded="true" aria-controls="panel" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.500 4l1.800 1.800L11 12l6.300 6.200-1.800 1.800L7.500 12z"/></svg></button>
+    <p id="aviso-mapa" hidden>No se ha podido cargar el dibujo del mapa. Recarga la página.</p>
+  </section>
+</main>
+<dialog id="ia" aria-labelledby="ia-titulo">
+  <header><h2 id="ia-titulo">Preparar la escapada</h2><button id="cerrar-ia">Cerrar</button></header>
+  <div id="comparar"></div>
+  <h3>Texto para vuestra IA</h3>
+  <p>Cópialo y pégalo en Claude, Muse o ChatGPT. Puedes cambiarlo antes.</p>
+  <textarea id="texto-ia" rows="11" aria-label="Texto para la IA"></textarea>
+  <p id="copia-manual" hidden>El navegador no ha dejado copiar. El texto está seleccionado: cópialo tú.</p>
+  <button class="boton" id="copiar">Copiar el texto</button>
+</dialog>
+<div id="aviso" role="status"></div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.markercluster.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

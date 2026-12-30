@@ -1,0 +1,19 @@
+name: Probar
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet -r procesador/requirements.txt pytest
+      - run: python -m pytest -q
+      - run: node --test tests/*.test.mjs

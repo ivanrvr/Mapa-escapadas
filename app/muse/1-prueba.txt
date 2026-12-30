@@ -1,0 +1,10 @@
+Haz una prueba con 10 vídeos de mis guardados de Instagram: 5 de la colección «Coruña and surroundings» y 5 de la colección «Travel». No proceses más ni programes nada.
+
+Elige vídeos variados: al menos uno que recomiende varios sitios, uno que sea una ruta con paradas y uno en el que no quede claro dónde es.
+
+Crea también entrada/estado.json con {"total_coruna": N, "total_travel": M}, donde N y M son los elementos que tiene ahora cada colección.
+
+El conector de GitHub solo acepta texto: guarda las portadas en Base64 con un programa. Si no puedes, para y explícame por qué. No uses la web de GitHub.
+
+Al terminar dime: qué vídeos has elegido y qué lugares has sacado de cada uno, cuántos vídeos tiene cada colección, qué ha fallado y qué porcentaje de mi límite semanal has gastado.
+

@@ -1,0 +1,51 @@
+# Va en el repositorio PRIVADO de datos: .github/workflows/procesar.yml
+name: Procesar escapadas
+on:
+  push:
+    branches: [main]
+    paths: ["entrada/**", "config.json", "mis-datos/comun/**", ".github/workflows/procesar.yml"]
+  schedule:
+    - cron: "23 4 * * *"  # Reintenta los lugares que quedaron pendientes.
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: procesar
+  cancel-in-progress: false
+env:
+  # Versión del procesador. Se cambia a mano, después de leer las novedades.
+  VERSION: PON_AQUI_EL_COMMIT
+jobs:
+  procesar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: datos
+      - uses: actions/checkout@v7
+        with:
+          repository: ivanrvr/Mapa-escapadas
+          ref: ${{ env.VERSION }}
+          path: codigo
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet -r codigo/procesador/requirements.txt
+      - name: Validar y situar en el mapa
+        run: cd codigo && python -m procesador ../datos
+      - name: Guardar
+        run: |
+          cd datos
+          git config user.name "Mapa de escapadas"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Procesar escapadas recibidas"
+          for intento in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

@@ -1,0 +1,35 @@
+# Formato de los datos
+
+| Ruta | Quién escribe | Contenido |
+|---|---|---|
+| `entrada/` | Muse | Escapadas y portadas por procesar |
+| `entrada/errores/` | Procesador | Lo que no se pudo procesar, con un `.motivo.txt` |
+| `escapadas/CODIGO.json` | Procesador | Lo extraído de cada reel |
+| `fotos/CODIGO.jpg`, `fotos/mini/` | Procesador | Portada (máx. 1000 px) y miniatura |
+| `lugares.json` | Procesador | Coordenadas y minutos desde casa de cada lugar. Evita repetir consultas |
+| `indice.json` | Procesador | Resumen para la app. Se puede regenerar |
+| `procesados.json` | Procesador | Reels ya vistos: `viaje`, `no_viaje` o `eliminada` |
+| `config.json` | Tú | Ubicación de casa. Usa el centro del municipio, no la dirección |
+| `mis-datos/PERSONA/CODIGO.json` | App | Favoritos, notas y opiniones de cada persona |
+| `mis-datos/comun/ubicaciones.json` | App | Ubicaciones corregidas a mano |
+
+El formato que escribe Muse está en [`app/muse/formato.txt`](../app/muse/formato.txt).
+
+## Reglas
+- El procesador **nunca** modifica `mis-datos/`. La app **solo** escribe en `mis-datos/`.
+- Lo que tú cambias tiene prioridad.
+- `duracion` y `ruta` contienen lo que dice el vídeo. Lo deducido va en `estimado`.
+- Un reel puede tener muchos lugares. `formato`: `sitio`, `lista` (independientes) o `ruta` (en orden).
+
+## Cómo se sitúa un lugar
+Se busca en OpenStreetMap y se compara con la posición aproximada que dio Muse.
+
+| `confianza` | Significado | ¿Sale en el mapa? |
+|---|---|---|
+| `alta` | Coinciden, a menos de 25 km | Sí |
+| `aproximada` | Solo se confirma la zona | Sí, marcado |
+| `corregida` | Lo has colocado tú | Sí |
+| `dudosa` | No coinciden o no aparece. Guarda los candidatos | No: hay que revisarlo |
+| `pendiente` | El servicio no respondió. Se reintenta cada día | Todavía no |
+
+`minutos` es el trayecto en coche desde casa. Es `null` cuando se va en avión. Con `minutos_aprox: true` es una estimación en línea recta.
