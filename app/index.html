@@ -2,9 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Mapa de escapadas</title>
-<meta name="claude:search" content="Prototipo de una guía de viajes personal con un mapa interactivo de escapadas y rutas. Se filtra por tiempo disponible, ganas y distancia, se elige una ruta en el mapa y se comparan opciones. Estilo de guía ilustrada, azul y con carteles de viaje. También: planificador de viajes, travel map, trip planner.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org https://www.ign.es; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- OpenStreetMap rechaza las peticiones sin origen. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Mapa de escapadas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Escapadas">
 <meta name="theme-color" content="#0b3fc4">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="css/estilos.css">
@@ -15,15 +22,16 @@
   <div id="tiempos" role="group" aria-label="¿Cuánto tiempo tenéis?"></div>
   <label class="campo" id="campo-horas"><span class="oculto">Distancia máxima</span><select id="horas"><option value="0">A cualquier distancia</option><option value="0.5">A media hora</option><option value="1">A 1 hora</option><option value="2">A 2 horas</option><option value="4.5">A 4 horas y media</option></select></label>
   <label class="campo" id="campo-buscar"><span class="oculto">Buscar</span><input id="buscar" type="search" placeholder="Buscar un sitio" autocomplete="off"></label>
+  <button id="abrir-ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 6h9.200a3 3 0 015.600 0H20v2h-1.200a3 3 0 01-5.600 0H4zM4 16h1.200a3 3 0 015.600 0H20v2h-9.200a3 3 0 01-5.600 0H4z"/></svg><i id="punto-ajustes" hidden></i></button>
 </header>
 <main>
   <aside id="panel" aria-label="Escapadas">
     <button id="asa" aria-label="Subir la lista"><i></i></button>
     <div id="panel-lista">
       <div class="titular"><h2 id="cuenta" aria-live="polite">Escapadas</h2><button id="otra">Otra idea</button></div>
+      <div class="extras" role="group" aria-label="Más filtros"><button data-filtro="ninos" aria-pressed="false">Con niños</button><button data-filtro="apetece" aria-pressed="false">Me apetece</button><button data-filtro="nuevas" aria-pressed="false">Sin visitar</button></div>
       <div id="lista"></div>
       <label class="interruptor"><input type="checkbox" id="solo-vistas" checked> Mostrar solo lo que se ve en el mapa</label>
-      <p class="nota">Prototipo: los sitios son reales; los reels, autores y tiempos son de ejemplo. Los carteles ocupan el lugar de las portadas de vuestros vídeos.</p>
     </div>
     <div id="detalle" hidden></div>
     <div id="bandeja" hidden><div id="bandeja-fotos"></div><span id="bandeja-texto"></span><button id="vaciar">Vaciar</button><button class="boton" id="preparar">Preparar</button></div>
@@ -32,12 +40,14 @@
     <div id="mapa"></div>
     <div id="ganas" role="group" aria-label="¿Qué os apetece?"></div>
     <div id="vistas" role="group" aria-label="Ir a"><button data-vista="cerca">Galicia</button><button data-vista="norte">Norte</button><button data-vista="mundo">Mundo</button></div>
+    <button id="fondo" aria-pressed="false">Topográfico</button>
     <button id="plegar" aria-expanded="true" aria-controls="panel" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.500 4l1.800 1.800L11 12l6.300 6.200-1.800 1.800L7.500 12z"/></svg></button>
+    <div id="mira" hidden><i aria-hidden="true"></i><div role="group" aria-label="Colocar el sitio"><p></p><button id="mira-no">Cancelar</button><button class="boton" id="mira-si">Es aquí</button></div></div>
     <p id="aviso-mapa" hidden>No se ha podido cargar el dibujo del mapa. Recarga la página.</p>
   </section>
 </main>
 <dialog id="ia" aria-labelledby="ia-titulo">
-  <header><h2 id="ia-titulo">Preparar la escapada</h2><button id="cerrar-ia">Cerrar</button></header>
+  <header><h2 id="ia-titulo">Preparar la escapada</h2><button class="cerrar" data-cerrar>Cerrar</button></header>
   <div id="comparar"></div>
   <h3>Texto para vuestra IA</h3>
   <p>Cópialo y pégalo en Claude, Muse o ChatGPT. Puedes cambiarlo antes.</p>
@@ -45,7 +55,9 @@
   <p id="copia-manual" hidden>El navegador no ha dejado copiar. El texto está seleccionado: cópialo tú.</p>
   <button class="boton" id="copiar">Copiar el texto</button>
 </dialog>
+<dialog id="ajustes" aria-labelledby="ajustes-titulo"></dialog>
 <div id="aviso" role="status"></div>
+<noscript>Esta app necesita JavaScript.</noscript>
 <script src="lib/leaflet.js"></script>
 <script src="lib/leaflet.markercluster.js"></script>
 <script type="module" src="js/app.js"></script>

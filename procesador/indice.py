@@ -11,6 +11,8 @@ def parada(l, cache, corregidas):
          "lat": s.get("lat"), "lon": s.get("lon"), "confianza": s.get("confianza") or "pendiente",
          "minutos": s.get("minutos"), "minutos_aprox": bool(s.get("minutos_aprox")), "osm": s.get("osm"),
          "centro": bool(s.get("centro"))}
+    if p["confianza"] == "pendiente" and p["lat"] is None:  # Provisional: la posición que dio Muse.
+        p.update(lat=l.get("lat_aprox"), lon=l.get("lon_aprox"))
     if s.get("confianza") == "dudosa":
         p["candidatos"] = s.get("candidatos") or []
     if isinstance(mia, dict) and all(isinstance(mia.get(k), (int, float)) for k in ("lat", "lon")):

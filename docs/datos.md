@@ -10,7 +10,7 @@
 | `indice.json` | Procesador | Resumen para la app. Se puede regenerar |
 | `procesados.json` | Procesador | Reels ya vistos: `viaje`, `no_viaje` o `eliminada` |
 | `config.json` | Tú | Ubicación de casa. Usa el centro del municipio, no la dirección |
-| `mis-datos/PERSONA/CODIGO.json` | App | Favoritos, notas y opiniones de cada persona |
+| `mis-datos/PERSONA/marcas.json` | App | Por cada reel: `apetece`, `fuimos`, `nota` y `oculta` |
 | `mis-datos/comun/ubicaciones.json` | App | Ubicaciones corregidas a mano |
 
 El formato que escribe Muse está en [`app/muse/formato.txt`](../app/muse/formato.txt).

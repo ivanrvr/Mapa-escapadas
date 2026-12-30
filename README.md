@@ -8,8 +8,6 @@ Colecciones de Instagram → Muse → entrada/ (repositorio privado) → GitHub 
 
 Este repositorio contiene **solo el código**. Los viajes, las fotos y la ubicación de casa están en otro repositorio, privado.
 
-**Estado:** la app es todavía un prototipo con datos de ejemplo. El procesador ya funciona.
-
 | Carpeta | Contenido |
 |---|---|
 | `app/` | La web. No necesita compilarse |
@@ -18,6 +16,11 @@ Este repositorio contiene **solo el código**. Los viajes, las fotos y la ubicac
 | `procesador/` | Valida lo que llega, sitúa los lugares y crea el índice |
 | `plantilla-datos/` | Lo que hay que copiar en el repositorio privado |
 | `docs/datos.md` | Formato de los datos |
+
+## Puesta en marcha
+1. En este repositorio: **Settings → Pages → Source → GitHub Actions**.
+2. Clave de GitHub limitada al repositorio de datos, con **Contents: Read and write**.
+3. Abrir la web, escribir un nombre y pegar la clave. En el iPhone, instalarla antes desde Safari.
 
 ## Uso
 ```sh
