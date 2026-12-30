@@ -18,7 +18,7 @@ El formato que escribe Muse está en [`app/muse/formato.txt`](../app/muse/format
 ## Reglas
 - El procesador **nunca** modifica `mis-datos/`. La app **solo** escribe en `mis-datos/`.
 - Lo que tú cambias tiene prioridad.
-- `duracion` y `ruta` contienen lo que dice el vídeo. Lo deducido va en `estimado`.
+- `duracion` y `ruta` contienen lo que dice el vídeo. Lo deducido va en `estimado`. En `ninos`, `fuente` indica si lo dice el vídeo.
 - Un reel puede tener muchos lugares. `formato`: `sitio`, `lista` (independientes) o `ruta` (en orden).
 
 ## Cómo se sitúa un lugar
@@ -27,7 +27,7 @@ Se busca en OpenStreetMap y se compara con la posición aproximada que dio Muse.
 | `confianza` | Significado | ¿Sale en el mapa? |
 |---|---|---|
 | `alta` | Coinciden, a menos de 25 km | Sí |
-| `aproximada` | Solo se confirma la zona | Sí, marcado |
+| `aproximada` | Solo se confirma la zona. Con `centro: true`, el punto es el centro del municipio | Sí, marcado |
 | `corregida` | Lo has colocado tú | Sí |
 | `dudosa` | No coinciden o no aparece. Guarda los candidatos | No: hay que revisarlo |
 | `pendiente` | El servicio no respondió. Se reintenta cada día | Todavía no |

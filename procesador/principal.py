@@ -129,6 +129,7 @@ def procesar(base: Path, red=True) -> dict:
             if c in cache and isinstance(m, dict) and all(isinstance(m.get(k), (int, float)) for k in ("lat", "lon")):
                 cache[c] = {**cache[c], "lat": m["lat"], "lon": m["lon"], "osm": None, "confianza": "alta"}
                 cache[c].pop("candidatos", None)
+                cache[c].pop("centro", None)
         distancias.calcular(cliente, casa, cache)
     escribir(ruta_lugares, dict(sorted(cache.items())))
     lista = indice.construir(base, escapadas, cache, corregidas)

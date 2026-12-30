@@ -42,17 +42,24 @@ def situar(red, l) -> dict:
         encontrados = _buscar(red, l["pais"], l["nombre"], l["region"] if l["municipio"] else None)
     if r := _mejor(encontrados, aprox, CERCA):
         return _punto(r, "alta")
-    if not aprox:
+    zona = [clave(x) for x in (l["municipio"], l["region"]) if x]
+    con_municipio = l["municipio"] and clave(l["municipio"]) != clave(l["nombre"])
+    if not aprox and not con_municipio:
         # Sin coordenadas de Muse solo vale si el municipio o la región aparecen en la dirección encontrada.
-        zona = [clave(x) for x in (l["municipio"], l["region"]) if x]
         for r in encontrados:
-            if zona and any(z in clave(r["texto"]) for z in zona):
+            if any(z in clave(r["texto"]) for z in zona):
                 return _punto(r, "alta" if l["seguro"] else "aproximada")
-    if l["municipio"] and clave(l["municipio"]) != clave(l["nombre"]):
-        pueblo = _buscar(red, l["pais"], l["municipio"], l["region"])
-        if r := _mejor(pueblo, aprox, LEJOS):
+    if con_municipio:
+        pueblos = _buscar(red, l["pais"], l["municipio"], l["region"])
+        if aprox and _mejor(pueblos, aprox, LEJOS):
             # El municipio confirma la zona; el punto de Muse suele estar más cerca del sitio que la plaza del pueblo.
             return {"lat": aprox[0], "lon": aprox[1], "osm": None, "confianza": "aproximada"}
+        pueblo = next((p for p in pueblos if all(z in clave(p["texto"]) for z in zona)), None)
+        if not aprox and pueblo:
+            if r := _mejor(encontrados, (pueblo["lat"], pueblo["lon"]), CERCA):
+                return _punto(r, "alta" if l["seguro"] else "aproximada")
+            # Cascadas o senderos que no están en el mapa: se marca el municipio, y se dice.
+            return {**_punto(pueblo, "aproximada"), "osm": None, "centro": True}
     candidatos = [{k: r[k] for k in ("lat", "lon", "texto")} for r in encontrados[:3]]
     if aprox:
         candidatos.append({"lat": aprox[0], "lon": aprox[1], "texto": "Según el vídeo"})

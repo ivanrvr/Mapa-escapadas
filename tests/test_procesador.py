@@ -93,6 +93,17 @@ def test_sin_coordenadas_exige_que_coincida_la_zona(base):
     assert [p["confianza"] for p in leer(base)["escapadas"][0]["paradas"]] == ["alta", "dudosa"]
 
 
+def test_cascada_sin_coordenadas_va_al_municipio(base):
+    ls = [lugar("Fervenza perdida", municipio="Ribadeo", region="Lugo"), lugar("As Catedrais", municipio="Ribadeo", region="Lugo"),
+          lugar("Bar X", municipio="Pueblo que no existe", region="Lugo")]
+    meter(base, viaje(lugares=ls))
+    procesar(base, Red())
+    a, b, c = leer(base)["escapadas"][0]["paradas"]
+    assert (a["confianza"], a["centro"], a["lat"]) == ("aproximada", True, 43.536)
+    assert (b["confianza"], b["centro"], b["lat"]) == ("alta", False, 43.554)
+    assert c["confianza"] == "dudosa"
+
+
 def test_reel_sin_lugar_entra_y_va_a_revisar(base):
     meter(base, viaje(lugares=[]))
     procesar(base, Red())

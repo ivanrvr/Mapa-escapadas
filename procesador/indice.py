@@ -9,11 +9,12 @@ def parada(l, cache, corregidas):
     s, mia = cache.get(c) or {}, corregidas.get(c)
     p = {"clave": c, "nombre": l["nombre"], "municipio": l["municipio"], "region": l["region"], "pais": l["pais"], "nota": l["nota"],
          "lat": s.get("lat"), "lon": s.get("lon"), "confianza": s.get("confianza") or "pendiente",
-         "minutos": s.get("minutos"), "minutos_aprox": bool(s.get("minutos_aprox")), "osm": s.get("osm")}
+         "minutos": s.get("minutos"), "minutos_aprox": bool(s.get("minutos_aprox")), "osm": s.get("osm"),
+         "centro": bool(s.get("centro"))}
     if s.get("confianza") == "dudosa":
         p["candidatos"] = s.get("candidatos") or []
     if isinstance(mia, dict) and all(isinstance(mia.get(k), (int, float)) for k in ("lat", "lon")):
-        p.update(lat=mia["lat"], lon=mia["lon"], confianza="corregida", osm=None)
+        p.update(lat=mia["lat"], lon=mia["lon"], confianza="corregida", osm=None, centro=False)
         p.pop("candidatos", None)
     return p
 

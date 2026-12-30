@@ -20,7 +20,7 @@ Por cada vídeo de viajes, escapadas, rutas o sitios que visitar, crea dos archi
   "duracion": {"horas": null, "dias": null},
   "estimado": {"horas": 4, "dias": null},
   "ruta": {"km": null, "desnivel": null, "dificultad": null, "circular": null},
-  "ninos": {"apto": true, "edad_minima": null, "motivo": ""},
+  "ninos": {"apto": true, "edad_minima": null, "motivo": "", "fuente": "estimado"},
   "epoca": ["primavera", "verano"],
   "avisos": [],
   "lugares": [
@@ -40,7 +40,7 @@ LUGARES (lo más importante: de aquí sale el mapa)
 - Busca los sitios en la descripción, el audio, el texto en pantalla, las etiquetas y la ubicación del reel.
 - "nombre": el nombre local y oficial, como saldría en un mapa. Sin adjetivos ni emojis.
 - "municipio": el municipio o la ciudad. "region": la provincia en España; en otros países, la región o el estado. "pais": código de dos letras (ES, PT, JP).
-- "lat_aprox" y "lon_aprox": tu mejor estimación si conoces el sitio. Si no, null. Se comprobarán después: no te las inventes.
+- "lat_aprox" y "lon_aprox": tu mejor estimación si conoces el sitio. Si no, null. Se comprobarán después: no te las inventes. Aunque no las sepas, pon siempre el "municipio" si se conoce: con eso se puede situar.
 - "seguro": true solo si el vídeo nombra el sitio. Si lo deduces por la imagen o el contexto, false, y explícalo en "dudas".
 - Si no se sabe dónde es, deja "lugares" vacío y pon en "dudas" las pistas que haya. No adivines.
 - "nota": lo que el vídeo recomienda hacer en ese sitio, en una frase corta. Si no dice nada, null.
@@ -53,8 +53,8 @@ RESTO DE CAMPOS
 - "tipos": de 1 a 4, el principal primero, SOLO de esta lista: naturaleza, playa, historia, pueblo, ciudad, atracciones, restaurante, alojamiento, senderismo, bici, miradores.
 - "actividad": cómo se recorre: senderismo, bici, coche, tren, barco o null.
 - En "duracion" y "ruta" pon solo lo que diga el vídeo; si no lo dice, null. En "estimado" sí debes dar tu mejor estimación, sin contar el viaje desde casa: horas si se hace en un día, días si son más.
-- "km" y "desnivel" (en metros) son números. "dificultad": facil, media o dificil.
-- "ninos": "apto" es true, false o null si no está claro. En "motivo", una frase concreta: distancias, barandillas, carrito, edad.
+- "km" (el recorrido a pie, en bici o en coche) y "desnivel" (en metros) son números. "dificultad": facil, media o dificil.
+- "ninos": viajamos con niños, así que es importante. Si el vídeo lo dice, úsalo y pon "fuente": "video". Si no, valóralo tú con los kilómetros, el desnivel, las alturas y el tipo de plan, y pon "fuente": "estimado". "motivo": una frase útil para unos padres (distancia, barandillas, carrito, edad). No escribas «el vídeo no lo indica»: si de verdad no se puede valorar, "apto": null y "motivo": null.
 - "epoca": primavera, verano, otono, invierno. Lista vacía si vale todo el año.
 - "avisos": como mucho 4, breves: reservas, mareas, permisos, cortes, peligros. Solo los que diga el vídeo o los que sean muy conocidos.
 - "fecha_reel": la fecha de publicación (AAAA-MM-DD). Si el conector no la da, null.

@@ -106,7 +106,8 @@ def validar(datos, codigo: str) -> dict:
                  "dificultad": uno(ruta.get("dificultad"), DIFICULTADES),
                  "circular": ruta.get("circular") if isinstance(ruta.get("circular"), bool) else None},
         "ninos": {"apto": ninos.get("apto") if isinstance(ninos.get("apto"), bool) else None,
-                  "edad_minima": numero(ninos.get("edad_minima"), 18), "motivo": texto(ninos.get("motivo"))},
+                  "edad_minima": numero(ninos.get("edad_minima"), 18), "motivo": texto(ninos.get("motivo")),
+                  "fuente": "video" if clave(ninos.get("fuente")) == "video" else "estimado"},
         "epoca": elegidos(datos.get("epoca"), EPOCAS), "avisos": textos(datos.get("avisos"))[:6],
         "lugares": lugares, "dudas": dudas, "descripcion_original": texto(datos.get("descripcion_original")),
     }
