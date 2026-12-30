@@ -5,6 +5,7 @@ import json
 import pytest
 from PIL import Image
 
+from procesador import situar
 from procesador.formato import EntradaInvalida, clave_lugar
 from procesador.principal import procesar
 from procesador.red import SinServicio
@@ -90,7 +91,7 @@ def test_si_solo_aparece_el_municipio_es_aproximada(base):
 def test_sin_coordenadas_exige_que_coincida_la_zona(base):
     meter(base, viaje(lugares=[lugar("Laxe", region="A Coruña"), lugar("Muxía")]))
     procesar(base, Red())
-    assert [p["confianza"] for p in leer(base)["escapadas"][0]["paradas"]] == ["alta", "dudosa"]
+    assert [p["confianza"] for p in leer(base)["escapadas"][0]["paradas"]] == ["aproximada", "dudosa"]  # Solo se conoce la provincia.
 
 
 def test_cascada_sin_coordenadas_va_al_municipio(base):
@@ -198,3 +199,39 @@ def test_no_inventa():
     e = validar(viaje(tipos=["surf"], duracion={"horas": "4", "dias": True}, ninos={"apto": "sí"}, lugares=[lugar("X", 0, 0)]), "ABCDE12345")
     assert e["tipos"] == [] and "surf" in e["dudas"][0] and e["duracion"] == {"horas": None, "dias": None}
     assert e["ninos"]["apto"] is None and e["lugares"][0]["lat_aprox"] is None
+
+
+def test_no_confunde_calles_ni_ciudad_con_provincia():
+    def red(url, q, viewbox=None, **_):
+        def r(nombre, lat, lon, texto, **k):
+            return {"lat": lat, "lon": lon, "osm_type": "node", "osm_id": 1, "name": nombre, "display_name": texto, **k}
+        ciudad = r("A Coruña", 43.37, -8.4, "A Coruña, La Coruña, Galicia", addresstype="city")
+        provincia = r("La Coruña", 43.1, -8.5, "La Coruña, A Coruña, Galicia", addresstype="province")
+        if q == "A Coruña":
+            return [provincia, ciudad]
+        if q.startswith("O Bebedeiro"):
+            return [r("O Bebedeiro", 43.368, -8.39, "O Bebedeiro, La Coruña")] if viewbox else [r("O Bebedeiro", 42.92, -8.2, "O Bebedeiro, Arzúa, La Coruña")]
+        if q.startswith("Castillo de Moeche"):
+            return [] if viewbox else [r("Rúa Castillo de Moeche", 43.49, -8.22, "Rúa Castillo de Moeche, Ferrol", category="highway", type="residential")]
+        if q.startswith("Moeche"):
+            return [r("Moeche", 43.55, -7.99, "Moeche, La Coruña, A Coruña", addresstype="municipality")]
+        return []
+    bar = situar.situar(red, lugar("O Bebedeiro", municipio="A Coruña", region="A Coruña"))
+    assert (bar["lat"], bar["confianza"]) == (43.368, "alta")
+    castillo = situar.situar(red, lugar("Castillo de Moeche", 43.56, -7.99, municipio="Moeche", region="A Coruña"))
+    assert (castillo["lat"], castillo["confianza"]) == (43.56, "aproximada")
+    assert situar.situar(red, lugar("Bar sin mapa", municipio="A Coruña", region="A Coruña"))["centro"]
+
+
+def test_reglas_nuevas_resituan_lo_guardado(base):
+    meter(base, viaje())
+    procesar(base, Red())
+    ruta = base / "lugares.json"
+    viejo = json.loads(ruta.read_text())
+    for v in viejo.values():
+        v.update(reglas=1, lat=1.0)
+    ruta.write_text(json.dumps(viejo))
+    procesar(base, Red(caida=True))
+    assert leer(base)["escapadas"][0]["paradas"][0]["lat"] == 1.0  # Sin servicio se conserva lo anterior.
+    procesar(base, Red())
+    assert leer(base)["escapadas"][0]["paradas"][0]["lat"] == 43.554
