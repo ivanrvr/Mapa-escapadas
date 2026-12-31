@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write  # Para encadenar otra pasada si quedan sitios por situar.
 concurrency:
   group: procesar
   cancel-in-progress: false
@@ -35,12 +36,18 @@ jobs:
           python-version: "3.13"
       - run: pip install --quiet -r codigo/procesador/requirements.txt
       - name: Validar y situar en el mapa
-        run: cd codigo && python -m procesador ../datos
+        run: |
+          set -o pipefail
+          cd codigo && python -m procesador ../datos | tee ../salida.txt
       - name: Guardar
         run: |
           cd datos
           git config user.name "Mapa de escapadas"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Muse puede estar escribiendo a la vez: no se toca su recuento ni se buscan carpetas renombradas.
+          git config merge.directoryRenames false
+          git config merge.renames false
+          git checkout HEAD -- entrada/estado.json 2>/dev/null || true
           git add -A
           git diff --cached --quiet && exit 0
           git commit -qm "Procesar escapadas recibidas"
@@ -49,3 +56,10 @@ jobs:
             git pull --rebase origin main
           done
           exit 1
+      - name: Seguir si quedan sitios por situar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -qE "^Situados: [1-9]" salida.txt && grep -qE "^Por situar: [1-9]" salida.txt; then
+            gh workflow run procesar.yml -R "$GITHUB_REPOSITORY" --ref main
+          fi
