@@ -8,15 +8,20 @@ from .red import SinServicio
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 REGLAS = 2  # Al subirlo, se vuelve a situar todo lo que no hayas corregido tú.
+REGLAS_DUDAS = 3  # Al subirlo, solo se reintentan los dudosos.
 SITIO, CERCA, LEJOS = 8, 25, 60  # km de margen: misma zona, comarca, y entre Muse y el municipio que nombra.
 MAX_CONSULTAS = 600
 CALLES = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"}
+EXTENSOS = {"country", "state", "region", "island", "archipelago", "natural", "mountain_range"}  # Su centro puede caer lejos.
 POBLACION = {"city", "town", "village", "municipality"}
+
+
+PAISES = {"IE": "ie,gb"}  # Muchos vídeos llaman Irlanda también a Irlanda del Norte.
 
 
 def _buscar(red, pais, *partes, **extra):
     q = ", ".join(dict.fromkeys(p for p in partes if p))
-    r = red(NOMINATIM, q=q, format="jsonv2", limit=8, countrycodes=(pais or "").lower() or None, **{"accept-language": "es"}, **extra)
+    r = red(NOMINATIM, q=q, format="jsonv2", limit=8, countrycodes=PAISES.get(pais, (pais or "").lower()) or None, **{"accept-language": "es"}, **extra)
     salida = []
     for x in r if isinstance(r, list) else []:
         try:
@@ -50,6 +55,9 @@ def _municipio(red, l, aprox, vistos):
         vistos[k] = _buscar(red, *k)
     zona = [clave(x) for x in k[1:] if x]
     validos = [p for p in vistos[k] if (not aprox and all(z in clave(p["texto"]) for z in zona)) or (aprox and _dista(p, aprox) <= LEJOS)]
+    if not validos and not aprox:
+        # La provincia puede salir en otro idioma (Gipuzkoa, Guipúzcoa). El buscador ya la ha tenido en cuenta.
+        validos = [p for p in vistos[k] if p["clase"] in POBLACION and zona[0] in clave(p["texto"])] or [p for p in vistos[k] if p["clase"] in POBLACION][:1]
     return min(validos, key=lambda p: p["clase"] not in POBLACION, default=None)
 
 
@@ -57,14 +65,15 @@ def situar(red, l, vistos=None) -> dict:
     aprox = (l["lat_aprox"], l["lon_aprox"]) if l["lat_aprox"] is not None else None
     nombre, mun, region = clave(l["nombre"]), clave(l["municipio"] or ""), clave(l["region"] or "")
     con_municipio = bool(mun) and mun != nombre
-    pueblo = _municipio(red, l, aprox, {} if vistos is None else vistos) if con_municipio else None
+    vistos = {} if vistos is None else vistos
+    pueblo = _municipio(red, l, aprox, vistos) if con_municipio else None
     centro = pueblo and (pueblo["lat"], pueblo["lon"])
 
     def vale(r):
         if r["calle"] and r["nombre"] != nombre:
             return False  # «Rúa Castillo de Moeche» no es el castillo.
         if not con_municipio:
-            return _dista(r, aprox) <= CERCA if aprox else bool(region or mun) and any(z and z in clave(r["texto"]) for z in (mun, region))
+            return _dista(r, aprox) <= (CERCA if r["nombre"] == nombre else SITIO) if aprox else bool(region or mun) and any(z and z in clave(r["texto"]) for z in (mun, region))
         # Si municipio y provincia se llaman igual, la dirección no aclara nada: manda la distancia.
         dentro = mun != region and mun in {clave(x) for x in r["texto"].split(",")[1:]}
         if aprox:
@@ -83,8 +92,13 @@ def situar(red, l, vistos=None) -> dict:
     if validos:
         r = min(validos, key=lambda r: (r["nombre"] != nombre, _dista(r, punto))) if punto else validos[0]
         return _punto(r, "alta" if l["seguro"] and (punto or not con_municipio and mun) else "aproximada")
-    if aprox and pueblo:
-        # El municipio confirma la zona; el punto de Muse suele estar más cerca del sitio que la plaza del pueblo.
+    iguales = [r for r in encontrados if r["nombre"] == nombre and r["clase"] not in EXTENSOS]
+    if con_municipio:
+        contradice = not pueblo and vistos[(l["pais"], l["municipio"], l["region"])]
+    else:
+        contradice = iguales and all(_dista(r, aprox) > LEJOS for r in iguales) if aprox else False
+    if aprox and not contradice:
+        # Nada contradice la zona; el punto de Muse suele estar más cerca del sitio que la plaza del pueblo.
         return {"lat": aprox[0], "lon": aprox[1], "osm": None, "confianza": "aproximada"}
     if pueblo:
         # Cascadas o senderos que no están en el mapa: se marca el municipio, y se dice.
@@ -101,7 +115,8 @@ def situar_todos(red, escapadas, cache, maximo=MAX_CONSULTAS) -> dict:
     for e in escapadas:
         for l in e["lugares"]:
             c = clave_lugar(l)
-            if cache.get(c, {}).get("reglas") != REGLAS:
+            g = cache.get(c, {})
+            if g.get("reglas") != REGLAS or g["confianza"] == "dudosa" and g.get("reglas_dudas") != REGLAS_DUDAS:
                 previo = pendientes.get(c)
                 if previo is None or (previo["lat_aprox"] is None and l["lat_aprox"] is not None):
                     pendientes[c] = l
@@ -120,5 +135,7 @@ def situar_todos(red, escapadas, cache, maximo=MAX_CONSULTAS) -> dict:
         except SinServicio as e:
             print(f"Aviso: {e}. Se reintentará en la próxima ejecución.")
             break
+        if cache[c]["confianza"] == "dudosa":
+            cache[c]["reglas_dudas"] = REGLAS_DUDAS
         hechos += 1
     return {"situados": hechos, "por_situar": len(pendientes) - hechos}

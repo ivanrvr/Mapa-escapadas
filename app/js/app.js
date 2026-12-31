@@ -205,7 +205,7 @@ $("#detalle").addEventListener("change", e => { if (e.target.id === "nota") marc
 // --- Datos
 let firma = "", casa = "";
 function refrescar() {
-  $("#punto-ajustes").hidden = !(estado.error || porRevisar().length);
+  $("#punto-ajustes").hidden = !estado.error;
   const c = estado.config.casa, k = JSON.stringify(c ?? null);
   if (k !== casa) { casa = k; m.ponerCasa(c && [c.lat, c.lon]); }
   // Solo se repinta si han cambiado los datos, para no mover lo que se está mirando.

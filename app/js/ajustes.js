@@ -19,23 +19,24 @@ function pantallaConectar() {
 export const porRevisar = () => {
   const vistos = new Map();
   for (const e of estado.escapadas) for (const p of e.paradas) if (p[3].confianza === "dudosa" && !vistos.has(p[3].clave)) vistos.set(p[3].clave, { ...p[3], de: e.titulo, id: e.id });
-  return [...vistos.values()];
+  const cerca = d => estado.escapadas.find(e => e.id === d.id)?.coleccion === "coruna" ? 0 : 1;
+  return [...vistos.values()].sort((a, b) => cerca(a) - cerca(b));
 };
 const quitadas = () => estado.escapadas.filter(e => misMarcas(e.id).oculta);
 function pantallaAjustes() {
   const { totales = {}, codigos = {} } = estado.procesados, n = Object.keys(codigos).length, total = (totales.total_coruna ?? 0) + (totales.total_travel ?? 0), dudas = porRevisar(), ocultas = quitadas();
   const cola = Object.keys(estado.arbol).filter(r => /^entrada\/[^/]+\.json$/.test(r) && !r.endsWith("estado.json")).length;
   return `${cabecera("Ajustes")}
-    <p>${estado.escapadas.length} escapadas${total ? `. Muse ha revisado ${n} de ${total} vídeos` : ""}.${cola ? ` Hay ${cola} vídeos esperando a que GitHub los procese.` : ""}${estado.pendientes.length ? ` Faltan ${estado.pendientes.length} cambios tuyos por enviar.` : ""}</p>
-    ${total ? `<progress max="${total}" value="${Math.min(n, total)}" aria-label="Vídeos revisados"></progress>` : ""}
+    <p>${estado.escapadas.length} escapadas${total ? `. Muse ha revisado ${n} de ${total} vídeos${n < total && !cola ? `; ${total - n === 1 ? "el otro es nuevo o ya no está" : `los otros ${total - n} son nuevos o ya no están`} en Instagram` : ""}` : ""}.${cola ? ` Hay ${cola} vídeos esperando a que GitHub los procese.` : ""}${estado.pendientes.length ? ` Faltan ${estado.pendientes.length} cambios tuyos por enviar.` : ""}</p>
+    ${total && n < total * .95 ? `<progress max="${total}" value="${Math.min(n, total)}" aria-label="Vídeos revisados"></progress>` : ""}
     <p class="error" role="alert">${esc(estado.error)}</p><button class="boton" id="actualizar">Buscar escapadas nuevas</button><div id="fallos"></div>
-    ${dudas.length ? `<h3>${dudas.length === 1 ? "Un sitio" : `${dudas.length} sitios`} por colocar</h3><p>El buscador no los encuentra o no coinciden con lo que dice el vídeo.</p>
-      <ul class="dudas">${dudas.map(d => `<li><b>${esc(d.nombre)}</b><span>${esc([d.municipio, d.region].filter(Boolean).join(", ") || "El vídeo no dice dónde está")} · ${esc(d.de)}</span>
-        ${(d.candidatos ?? []).slice(0, 3).map((c, i) => `<button data-candidato="${i}" data-clave="${esc(d.clave)}">Es ${esc(c.texto)}</button>`).join("")}
-        <button data-colocar="${esc(d.clave)}">Colocarlo en el mapa</button><button data-abrir="${esc(d.id)}">Ver la ficha</button></li>`).join("")}</ul>` : ""}
     <h3>Añadir escapadas</h3><p>Guarda vídeos en tus dos colecciones de Instagram y pega en Muse el texto que necesites.</p>
     <div class="fila"><button class="boton claro" data-muse="2-tanda">Copiar siguiente tanda</button><button class="boton claro" data-muse="3-semanal">Copiar revisión semanal</button></div>
     ${ocultas.length ? `<h3>Quitadas del mapa</h3><p>${ocultas.map(e => esc(e.titulo)).join(" · ")}</p><button class="boton claro" id="recuperar">Recuperarlas todas</button>` : ""}
+    ${dudas.length ? `<details><summary>${dudas.length === 1 ? "Un sitio" : `${dudas.length} sitios`} sin punto en el mapa</summary><p>No tienes que hacer nada: sus escapadas funcionan igual y salen en la lista. Si conoces alguno, puedes marcar dónde está.</p>
+      <ul class="dudas">${dudas.map(d => `<li><b>${esc(d.nombre)}</b><span>${esc([d.municipio, d.region].filter(Boolean).join(", ") || "El vídeo no dice dónde está")} · ${esc(d.de)}</span>
+        ${(d.candidatos ?? []).slice(0, 3).map((c, i) => `<button data-candidato="${i}" data-clave="${esc(d.clave)}">Es ${esc(c.texto)}</button>`).join("")}
+        <button data-colocar="${esc(d.clave)}">Colocarlo en el mapa</button><button data-abrir="${esc(d.id)}">Ver la ficha</button></li>`).join("")}</ul></details>` : ""}
     <h3>Conexión</h3><p>Entras como <b>${esc(estado.conexion.persona)}</b> en ${externo(`https://github.com/${estado.conexion.repo}`, esc(estado.conexion.repo))}. Si la clave caduca o pierdes el dispositivo, ${externo("https://github.com/settings/personal-access-tokens", "anúlala en GitHub")} y crea otra.</p>
     <button class="boton claro" id="desconectar">Desconectar este dispositivo</button>`;
 }

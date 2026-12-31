@@ -39,8 +39,8 @@ LUGARES (lo más importante: de aquí sale el mapa)
 - Pon un lugar por cada sitio concreto que recomiende el vídeo. «10 pueblos de Galicia» son 10 lugares. No resumas ni te dejes ninguno.
 - Busca los sitios en la descripción, el audio, el texto en pantalla, las etiquetas y la ubicación del reel.
 - "nombre": el nombre local y oficial, como saldría en un mapa. Sin adjetivos ni emojis.
-- "municipio": el municipio o la ciudad. "region": la provincia en España; en otros países, la región o el estado. "pais": código de dos letras (ES, PT, JP).
-- "lat_aprox" y "lon_aprox": tu mejor estimación si conoces el sitio. Si no, null. Se comprobarán después: no te las inventes. Aunque no las sepas, pon siempre el "municipio" si se conoce: con eso se puede situar.
+- "municipio": el municipio o la ciudad. "region": la provincia en España; en otros países, la región o el estado. "pais": código de dos letras (ES, PT, JP). Irlanda del Norte y Escocia son GB. Si el nombre está traducido (Castillo de Dunnottar), escribe en "nombre" el original (Dunnottar Castle).
+- "lat_aprox" y "lon_aprox": ponlas siempre que conozcas el sitio o su zona, aunque sean aproximadas; sobre todo en rutas, cascadas, parques, islas y sitios de otros países. Si no, null. Se comprobarán después: no te las inventes. Aunque no las sepas, pon siempre el "municipio" si se conoce: con eso se puede situar.
 - "seguro": true solo si el vídeo nombra el sitio. Si lo deduces por la imagen o el contexto, false, y explícalo en "dudas".
 - Si no se sabe dónde es, deja "lugares" vacío y pon en "dudas" las pistas que haya. No adivines.
 - "nota": lo que el vídeo recomienda hacer en ese sitio, en una frase corta. Si no dice nada, null.

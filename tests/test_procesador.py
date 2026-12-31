@@ -235,3 +235,34 @@ def test_reglas_nuevas_resituan_lo_guardado(base):
     assert leer(base)["escapadas"][0]["paradas"][0]["lat"] == 1.0  # Sin servicio se conserva lo anterior.
     procesar(base, Red())
     assert leer(base)["escapadas"][0]["paradas"][0]["lat"] == 43.554
+
+
+def _mapa(*sitios):
+    def red(url, q="", countrycodes=None, **p):
+        return [{"lat": a, "lon": b, "osm_type": "way", "osm_id": i, "display_name": t, "addresstype": c} for i, (cuando, a, b, t, c) in enumerate(sitios)
+                if q == cuando and (not p.get("viewbox") or c == "tourism")]
+    return red
+
+
+def test_provincia_en_otro_idioma_y_paises_vecinos():
+    red = _mapa(("Bar Uno, Soria, Osma", 42.0, -2.0, "Bar Uno, Soria, Provincia", "amenity"), ("Soria, Osma", 42.01, -2.0, "Soria, Provincia", "city"))
+    assert situar.situar(red, lugar("Bar Uno", municipio="Soria", region="Osma"))["confianza"] == "alta"
+    vistos = []
+    situar.situar(lambda url, **p: vistos.append(p["countrycodes"]) or [], lugar("Torre", region="Irlanda", pais="IE"))
+    assert vistos == ["ie,gb"]
+
+
+def test_punto_del_video_sin_municipio():
+    l = lugar("Castillo Traducido", 57.0, -5.0, region="Escocia", pais="GB")
+    assert situar.situar(_mapa(), l)["confianza"] == "aproximada"
+    assert situar.situar(_mapa(("Castillo Traducido, Escocia", 50.0, 0.0, "Castillo Traducido, Escocia", "tourism")), l)["confianza"] == "dudosa"
+    # Un aeropuerto cercano no es la isla.
+    isla = situar.situar(_mapa(("Isla, Baleares", 39.6, 3.2, "Aeropuerto de Isla, Baleares", "aeroway")), lugar("Isla", 39.6, 3.0, region="Baleares"))
+    assert (isla["lon"], isla["confianza"]) == (3.0, "aproximada")
+
+
+def test_solo_se_reintentan_los_dudosos():
+    ls = [lugar("Bien", region="Lugo"), lugar("Mal", region="Lugo")]
+    cache = {clave_lugar(ls[0]): {"reglas": situar.REGLAS, "confianza": "alta"}, clave_lugar(ls[1]): {"reglas": situar.REGLAS, "confianza": "dudosa"}}
+    assert situar.situar_todos(_mapa(), [{"lugares": ls}], cache)["situados"] == 1
+    assert situar.situar_todos(_mapa(), [{"lugares": ls}], cache)["situados"] == 0
