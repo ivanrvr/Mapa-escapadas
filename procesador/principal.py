@@ -22,6 +22,7 @@ class _Tanda:
     def __init__(self, base):
         self.base, self.entrada, self.errores = base, base / "entrada", base / "entrada" / "errores"
         self.cuenta = {"escapadas": 0, "fotos": 0, "descartadas": 0, "errores": 0, "eliminadas": 0}
+        self.nuevas = []
         previo = leer_objeto(base / "procesados.json")
         self.totales = previo.get("totales") if isinstance(previo.get("totales"), dict) else {}
         self.codigos = dict(previo["codigos"]) if isinstance(previo.get("codigos"), dict) else {}
@@ -66,6 +67,8 @@ class _Tanda:
                 self.cuenta["descartadas"] += 1
         else:
             e["agregada"] = leer_objeto(destino).get("agregada") or date.today().isoformat()
+            if not destino.exists():
+                self.nuevas.append(c)
             escribir(destino, e)
             self.codigos[c] = "viaje"
             self.cuenta["escapadas"] += 1
@@ -94,8 +97,8 @@ class _Tanda:
         ruta.unlink()
 
 
-def procesar(base: Path, red=True) -> dict:
-    """«red»: True, False o una función que sustituya a las consultas en las pruebas."""
+def procesar(base: Path, red=True, nuevas: list | None = None) -> dict:
+    """«red»: True, False o una función que sustituya a las consultas en las pruebas. En «nuevas» se apuntan los códigos que no estaban."""
     t = _Tanda(base)
     t.eliminar()
     archivos = sorted(p for p in t.entrada.iterdir() if p.is_file() and not p.is_symlink() and not p.name.startswith(".")) if t.entrada.is_dir() else []
@@ -112,6 +115,8 @@ def procesar(base: Path, red=True) -> dict:
             except EntradaInvalida as e:
                 t.apartar(ruta, e)
 
+    if nuevas is not None:
+        nuevas.extend(t.nuevas)
     escapadas = [e for r in sorted((base / "escapadas").glob("*.json")) if (e := leer_objeto(r)).get("es_viaje")]
     for e in escapadas:
         t.codigos[e["codigo"]] = "viaje"

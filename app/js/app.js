@@ -2,6 +2,7 @@ import { GEMA, crearMapa, icono } from "./mapa.js";
 import { alCambiar, esJoya, estado, foto, iniciar, marcar, misMarcas, otros, sincronizar, ubicar } from "./datos.js";
 import { abrirAjustes, esc, porRevisar, textos } from "./ajustes.js";
 import { TIEMPOS, TIPOS, cerca, edadNinos, elDia, filtrar, situadas, textoIA, trayecto } from "./logica.js";
+import { activar, desactivar, repasar } from "./avisos.js";
 import { portada } from "./portadas.js";
 
 const $ = s => document.querySelector(s);
@@ -181,6 +182,11 @@ document.addEventListener("click", async ev => {
   else if (d.marca) { const v = !misMarcas(elegida)[d.marca]; b.setAttribute("aria-pressed", v); marcar(elegida, { [d.marca]: v }); }
   else if ("joya" in d) { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); marcar(elegida, { joya: v }); avisar(v ? "Marcado como poco conocido." : "Ya no sale como poco conocido."); }
   else if (d.filtro) { if (d.filtro === "ninos") f.ninos = !f.ninos; else mias[d.filtro] = !mias[d.filtro]; aplicar(d.filtro === "recientes" && mias.recientes); }
+  else if (b.id === "avisos-si" || b.id === "avisos-no") {
+    const si = b.id === "avisos-si"; b.disabled = true;
+    try { await (si ? activar() : desactivar()); avisar(si ? "Activados. En un par de minutos llegará uno de prueba." : "Avisos desactivados."); } catch (e) { avisar(e.message || "No se ha podido. Inténtalo otra vez."); }
+    abrirAjustes();
+  }
   else if (b.id === "ver-novedades") { mias.recientes = true; aplicar(); }
   else if ("ocultar" in d) { marcar(elegida, { oculta: true }); aplicar(false); avisar("Quitada del mapa."); }
   else if (d.muse) { const t = textos[d.muse], fm = textos.formato; if (!t || !fm) return avisar("El texto aún no ha cargado. Prueba en unos segundos."); try { await navigator.clipboard.writeText(`${t}\n${fm}`); avisar("Copiado. Pégalo en Muse."); } catch { avisar("No he podido copiarlo. Inténtalo otra vez."); } }
@@ -237,4 +243,4 @@ aplicar(false); refrescar();
 if (estado.conexion) sincronizar(); else abrirAjustes();
 addEventListener("online", sincronizar);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (estado.actualizado ?? 0) > 3e5) sincronizar(); });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.serviceWorker.addEventListener("message", e => { if (e.data === "sincronizar") sincronizar(); }); repasar().catch(() => {}); }

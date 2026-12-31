@@ -3,7 +3,7 @@ name: Procesar escapadas
 on:
   push:
     branches: [main]
-    paths: ["entrada/**", "config.json", "mis-datos/comun/**", ".github/workflows/procesar.yml"]
+    paths: ["entrada/**", "config.json", "mis-datos/comun/**", "mis-datos/*/avisos.json", ".github/workflows/procesar.yml"]
   schedule:
     - cron: "23 4 * * *"  # Reintenta los lugares que quedaron pendientes.
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
       - name: Validar y situar en el mapa
         run: |
           set -o pipefail
-          cd codigo && python -m procesador ../datos | tee ../salida.txt
+          cd codigo && python -m procesador ../datos --nuevas ../nuevas.json | tee ../salida.txt
       - name: Guardar
         run: |
           cd datos
@@ -56,6 +56,9 @@ jobs:
             git pull --rebase origin main
           done
           exit 1
+      - name: Avisar de los planes nuevos
+        continue-on-error: true
+        run: cd codigo && python -m procesador.avisar ../datos ../nuevas.json
       - name: Seguir si quedan sitios por situar
         env:
           GH_TOKEN: ${{ github.token }}

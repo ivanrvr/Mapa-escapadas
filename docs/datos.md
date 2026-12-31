@@ -11,6 +11,7 @@
 | `procesados.json` | Procesador | Reels ya vistos: `viaje`, `no_viaje` o `eliminada` |
 | `config.json` | Tú | `casa`: usa el centro del municipio, no la dirección. `ninos` (opcional): `{"edades": [N], "en": "AAAA-MM"}`, con la edad que tenían en esa fecha. `novedades_desde` (AAAA-MM-DD): lo añadido desde ese día sale 14 días en «Nuevos planes» |
 | `mis-datos/PERSONA/marcas.json` | App | Por cada reel: `apetece`, `fuimos`, `nota`, `joya` y `oculta` |
+| `mis-datos/PERSONA/avisos.json` | App | Dispositivos que reciben avisos. Cada uno crea su clave, que solo sirve para avisarle a él |
 | `mis-datos/comun/ubicaciones.json` | App | Ubicaciones corregidas a mano |
 
 El formato que escribe Muse está en [`app/muse/formato.txt`](../app/muse/formato.txt).

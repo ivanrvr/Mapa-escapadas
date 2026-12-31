@@ -280,3 +280,26 @@ def test_poco_conocida_llega_al_indice(base):
     meter(base, viaje(joya={"es": True, "motivo": "Solo va gente de la zona."}), viaje("FGHIJ12345", joya="sí"))
     procesar(base, Red())
     assert {e["codigo"]: e["joya"]["es"] for e in leer(base)["escapadas"]} == {"ABCDE12345": True, "FGHIJ12345": False}
+
+
+def test_avisa_solo_de_lo_nuevo_y_a_quien_lo_pide(base):
+    from datetime import datetime, timezone
+    from procesador.avisar import avisar
+    ahora = datetime(2027, 1, 3, 18, tzinfo=timezone.utc)
+    d = {"activo": True, "endpoint": "https://push.example/1", "p256dh": "a", "auth": "b", "privada": "c", "desde": "2026-12-31T10:00:00.000Z"}
+    (base / "mis-datos" / "ana").mkdir(parents=True)
+    (base / "mis-datos" / "ana" / "avisos.json").write_text(json.dumps({"movil": d, "viejo": {**d, "activo": False}, "roto": 3}))
+    meter(base, viaje(titulo="Uno"), viaje("FGHIJ12345", titulo="Dos"), viaje("KLMNO12345", titulo="Tres"))
+    nuevas, vistos = [], []
+    procesar(base, Red(), nuevas=nuevas)
+    assert avisar(base, nuevas, lambda d, m: vistos.append(m), ahora) == {"enviados": 1, "fallidos": 0}
+    assert vistos[0]["titulo"] == "3 planes nuevos" and vistos[0]["cuerpo"].endswith("y 1 más")
+    # Volver a enviar un vídeo que ya estaba no avisa.
+    meter(base, viaje(titulo="Uno"))
+    nuevas = []
+    procesar(base, Red(), nuevas=nuevas)
+    assert nuevas == [] and avisar(base, nuevas, lambda d, m: 1 / 0, ahora)["enviados"] == 0
+    # Recién activado: un aviso de prueba. Si un dispositivo falla, no se para.
+    (base / "mis-datos" / "ana" / "avisos.json").write_text(json.dumps({"movil": {**d, "desde": "2027-01-03T17:55:00.000Z"}}))
+    assert avisar(base, [], lambda d, m: vistos.append(m), ahora)["enviados"] == 1 and vistos[-1]["titulo"] == "Avisos activados"
+    assert avisar(base, [], lambda d, m: 1 / 0, ahora) == {"enviados": 0, "fallidos": 1}

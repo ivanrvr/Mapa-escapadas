@@ -116,6 +116,7 @@ async function anotar(ruta, clave, valor) {
 }
 export const marcar = (id, valor) => anotar(deMarcas(estado.conexion.persona), id, valor);
 export const ubicar = (clave, lat, lon) => anotar(UBICACIONES, clave, { lat: +lat.toFixed(5), lon: +lon.toFixed(5) });
+export const guardarAviso = (id, valor) => anotar(`mis-datos/${estado.conexion.persona}/avisos.json`, id, valor);
 async function enviar() {
   for (const ruta of new Set(estado.pendientes.map(o => o.ruta))) {
     const ops = estado.pendientes.filter(o => o.ruta === ruta);
@@ -124,7 +125,7 @@ async function enviar() {
       try {
         const actual = await api.archivo(ruta);
         datos = ops.reduce(aplicarOp, actual ? JSON.parse(new TextDecoder().decode(actual.bytes)) : {});
-        await api.escribir(ruta, new TextEncoder().encode(JSON.stringify(datos, null, 2) + "\n"), ruta === UBICACIONES ? "Corregir ubicaciones" : "Guardar mis marcas", actual?.sha);
+        await api.escribir(ruta, new TextEncoder().encode(JSON.stringify(datos, null, 2) + "\n"), ruta === UBICACIONES ? "Corregir ubicaciones" : ruta.endsWith("/avisos.json") ? "Cambiar los avisos" : "Guardar mis marcas", actual?.sha);
         break;
       } catch (e) {
         // Otro dispositivo ha escrito a la vez: se relee y se repite.
@@ -132,7 +133,7 @@ async function enviar() {
         await new Promise(r => setTimeout(r, 400 * 2 ** i));
       }
     }
-    if (ruta === UBICACIONES) estado.ubicaciones = datos; else estado.marcas[estado.conexion.persona] = datos;
+    if (ruta === UBICACIONES) estado.ubicaciones = datos; else if (ruta.endsWith("/marcas.json")) estado.marcas[estado.conexion.persona] = datos;
     await guardarCopia();
     for (const o of ops) await almacen.quitar("pendientes", o.id);
     estado.pendientes = estado.pendientes.filter(o => !ops.includes(o));

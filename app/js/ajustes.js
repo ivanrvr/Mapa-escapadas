@@ -1,4 +1,5 @@
 // Conexión, ayuda y ubicaciones por revisar. Devuelve HTML; los sucesos los atiende app.js.
+import { situacion } from "./avisos.js";
 import { errores, estado, conectar, desconectar, marcar, misMarcas, sincronizar } from "./datos.js";
 
 const REPO = "ivanrvr/Mapa-escapadas-datos";
@@ -23,13 +24,21 @@ export const porRevisar = () => {
   return [...vistos.values()].sort((a, b) => cerca(a) - cerca(b));
 };
 const quitadas = () => estado.escapadas.filter(e => misMarcas(e.id).oculta);
+const avisos = () => ({
+  si: `<p>Este dispositivo te avisa cuando hay planes nuevos.</p><button class="boton claro" id="avisos-no">Desactivar los avisos</button>`,
+  no: `<p>Recibe un aviso en este dispositivo cuando se añadan planes nuevos.</p><button class="boton claro" id="avisos-si">Activar los avisos</button>`,
+  bloqueados: `<p>Los avisos están bloqueados. Permítelos en los ajustes del dispositivo, en las notificaciones de esta app, y vuelve aquí.</p>`,
+  instalar: `<p>En el iPhone solo funcionan con la app instalada. En Safari, pulsa Compartir y «Añadir a pantalla de inicio»; después abre la app desde su icono y vuelve a Ajustes.</p>`,
+  imposible: `<p>Este navegador no admite avisos. En el iPhone hace falta iOS 16.4 o posterior.</p>`,
+})[situacion()];
 function pantallaAjustes() {
   const { totales = {}, codigos = {} } = estado.procesados, n = Object.keys(codigos).length, total = (totales.total_coruna ?? 0) + (totales.total_travel ?? 0), dudas = porRevisar(), ocultas = quitadas();
   const cola = Object.keys(estado.arbol).filter(r => /^entrada\/[^/]+\.json$/.test(r) && !r.endsWith("estado.json")).length;
   return `${cabecera("Ajustes")}
-    <p>${estado.escapadas.length} escapadas${total ? `. Muse ha revisado ${n} de ${total} vídeos${n < total && !cola ? `; ${total - n === 1 ? "el otro es nuevo o ya no está" : `los otros ${total - n} son nuevos o ya no están`} en Instagram` : ""}` : ""}.${cola ? ` Hay ${cola} vídeos esperando a que GitHub los procese.` : ""}${estado.pendientes.length ? ` Faltan ${estado.pendientes.length} cambios tuyos por enviar.` : ""}</p>
+    <p>${estado.escapadas.length} escapadas${total ? `. Muse ha revisado ${n} de ${total} vídeos${n < total && !cola ? `; ${total - n === 1 ? "el otro es nuevo o ya no está" : `los otros ${total - n} son nuevos o ya no están`} en Instagram` : ""}` : ""}.${cola ? ` Hay ${cola} vídeos esperando a que GitHub los procese.` : ""}${estado.pendientes.length ? ` ${estado.pendientes.length === 1 ? "Falta un cambio tuyo" : `Faltan ${estado.pendientes.length} cambios tuyos`} por enviar.` : ""}</p>
     ${total && n < total * .95 ? `<progress max="${total}" value="${Math.min(n, total)}" aria-label="Vídeos revisados"></progress>` : ""}
     <p class="error" role="alert">${esc(estado.error)}</p><button class="boton" id="actualizar">Buscar escapadas nuevas</button><div id="fallos"></div>
+    <h3>Avisos</h3>${avisos()}
     <h3>Añadir escapadas</h3><p>Guarda vídeos en tus dos colecciones de Instagram y pega en Muse el texto que necesites.</p>
     <div class="fila"><button class="boton claro" data-muse="2-tanda">Copiar siguiente tanda</button><button class="boton claro" data-muse="3-semanal">Copiar revisión semanal</button></div>
     ${ocultas.length ? `<h3>Quitadas del mapa</h3><p>${ocultas.map(e => esc(e.titulo)).join(" · ")}</p><button class="boton claro" id="recuperar">Recuperarlas todas</button>` : ""}
