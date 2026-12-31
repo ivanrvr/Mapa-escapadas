@@ -9,8 +9,8 @@
 | `lugares.json` | Procesador | Coordenadas y minutos desde casa de cada lugar. Evita repetir consultas |
 | `indice.json` | Procesador | Resumen para la app. Se puede regenerar |
 | `procesados.json` | Procesador | Reels ya vistos: `viaje`, `no_viaje` o `eliminada` |
-| `config.json` | Tú | `casa`: usa el centro del municipio, no la dirección. `ninos` (opcional): `{"edades": [N], "en": "AAAA-MM"}`, con la edad que tenían en esa fecha |
-| `mis-datos/PERSONA/marcas.json` | App | Por cada reel: `apetece`, `fuimos`, `nota` y `oculta` |
+| `config.json` | Tú | `casa`: usa el centro del municipio, no la dirección. `ninos` (opcional): `{"edades": [N], "en": "AAAA-MM"}`, con la edad que tenían en esa fecha. `novedades_desde` (AAAA-MM-DD): lo añadido desde ese día sale 14 días en «Nuevos planes» |
+| `mis-datos/PERSONA/marcas.json` | App | Por cada reel: `apetece`, `fuimos`, `nota`, `joya` y `oculta` |
 | `mis-datos/comun/ubicaciones.json` | App | Ubicaciones corregidas a mano |
 
 El formato que escribe Muse está en [`app/muse/formato.txt`](../app/muse/formato.txt).

@@ -53,6 +53,14 @@ export function edadNinos({ ninos } = {}, hoy = new Date()) {
   const [a, m] = String(ninos.en ?? "").split("-").map(Number);
   return Math.min(...ninos.edades) + (a && m ? Math.max(0, Math.floor((hoy.getFullYear() * 12 + hoy.getMonth() + 1 - a * 12 - m) / 12)) : 0);
 }
+const DIAS_NUEVA = 14;
+/** Añadida hace poco. config.novedades_desde deja fuera la carga inicial. */
+export function esNueva(agregada, { novedades_desde: desde } = {}, hoy = new Date()) {
+  if (!agregada || !desde || agregada < desde) return false;
+  return (hoy - new Date(`${agregada}T00:00:00`)) / 864e5 < DIAS_NUEVA;
+}
+/** «el domingo 3 de enero» */
+export const elDia = f => { const d = new Date(`${f}T12:00:00`); return `el ${"domingo lunes martes miércoles jueves viernes sábado".split(" ")[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 // Igual que en procesador/distancias.py.
 const enBaleares = p => p.lat > 38.6 && p.lat < 40.15 && p.lon > 1.1 && p.lon < 4.4;
 /** Convierte una entrada del índice en lo que pintan el mapa, la lista y la ficha. */
@@ -79,6 +87,7 @@ export function adaptar(e, config = {}, ubicaciones = {}) {
     dato: [r.km && `${num(r.km)} km`, r.desnivel && `${num(r.desnivel)} m de desnivel`, r.dificultad && `dificultad ${{ facil: "fácil", media: "media", dificil: "alta" }[r.dificultad] ?? r.dificultad}`, r.circular && "circular"].filter(Boolean).join(" · "),
     resumen: e.resumen ?? "", apto: pronto ? false : n.apto ?? null, ninos: [n.apto === false && "Mejor sin niños pequeños.", n.edad_minima && `A partir de ${n.edad_minima} años.${pronto ? ` Los vuestros tienen ${edad}: mejor más adelante.` : ""}`, n.motivo].filter(Boolean).join(" "), ninosVideo: n.fuente === "video",
     epoca: (t => t && t[0].toUpperCase() + t.slice(1))(unir((e.epoca ?? []).map(x => EPOCAS[x] ?? x))), avisos: e.avisos ?? [], autor: e.autor ?? "", enlace: e.enlace,
+    joya: e.joya?.es === true, porque: e.joya?.motivo ?? "", agregada: e.agregada ?? "", nueva: esNueva(e.agregada, config),
     fecha: e.fecha_reel ? `${MESES[+e.fecha_reel.slice(5, 7) - 1]} de ${e.fecha_reel.slice(0, 4)}` : "", orden: e.fecha_reel ?? "", paradas, tambien: e.tambien ?? [], revisar: e.revisar ?? [],
   };
 }

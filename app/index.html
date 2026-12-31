@@ -29,7 +29,8 @@
     <button id="asa" aria-label="Subir la lista"><i></i></button>
     <div id="panel-lista">
       <div class="titular"><h2 id="cuenta" aria-live="polite">Escapadas</h2><button id="otra">Otra idea</button></div>
-      <div class="extras" role="group" aria-label="Más filtros"><button data-filtro="ninos" aria-pressed="false">Con niños</button><button data-filtro="apetece" aria-pressed="false">Me apetece</button><button data-filtro="nuevas" aria-pressed="false">Sin visitar</button></div>
+      <div class="extras" role="group" aria-label="Más filtros"><button data-filtro="recientes" aria-pressed="false" hidden>Nuevos</button><button data-filtro="joyas" aria-pressed="false">Poco conocidos</button><button data-filtro="ninos" aria-pressed="false">Con niños</button><button data-filtro="apetece" aria-pressed="false">Me apetece</button><button data-filtro="nuevas" aria-pressed="false">Sin visitar</button></div>
+      <section id="novedades" hidden><header><h3>Nuevos planes</h3><button id="ver-novedades">Ver todos</button></header><p></p><div></div></section>
       <div id="lista"></div>
       <label class="interruptor"><input type="checkbox" id="solo-vistas" checked> Mostrar solo lo que se ve en el mapa</label>
     </div>

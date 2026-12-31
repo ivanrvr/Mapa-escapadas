@@ -51,7 +51,7 @@ def repetidas(escapadas):
 
 
 CAMPOS = ("codigo", "coleccion", "titulo", "autor", "enlace", "fecha_reel", "resumen", "formato", "tipos", "actividad",
-          "duracion", "estimado", "ruta", "ninos", "epoca", "avisos", "agregada")
+          "duracion", "estimado", "ruta", "ninos", "joya", "epoca", "avisos", "agregada")
 
 
 def construir(base, escapadas, cache, corregidas) -> list:

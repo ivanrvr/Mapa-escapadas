@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adaptar, aplicarOp, cerca, edadNinos, encaja, filtrar, textoIA, trayecto } from "../app/js/logica.js";
+import { adaptar, aplicarOp, cerca, edadNinos, elDia, encaja, esNueva, filtrar, textoIA, trayecto } from "../app/js/logica.js";
 import { ESCAPADAS } from "./ejemplos.js";
 
 const ids = f => filtrar(ESCAPADAS, f).map(e => e.id);
@@ -54,4 +54,13 @@ test("la edad de los niños avanza sola y manda en el filtro", () => {
 test("Baleares es en avión", () => {
   assert.equal(adaptar(entrada([parada("Palma", 39.57, 2.65, null)]), casa).horas, null);
   assert.ok(adaptar(entrada([parada("Valencia", 39.47, -0.38, null)]), casa).horas > 3);
+});
+test("novedades: dos semanas, sin contar la carga inicial", () => {
+  const c = { novedades_desde: "2027-01-01" }, en = (a, h) => esNueva(a, c, new Date(h));
+  assert.deepEqual([en("2027-01-03", "2027-01-03T18:00"), en("2027-01-03", "2027-01-16T18:00"), en("2027-01-03", "2027-01-17T10:00"), en("2026-12-31", "2027-01-02T10:00"), esNueva("2027-01-03", {}), en(null, "2027-01-03")], [true, true, false, false, false, false]);
+  assert.equal(elDia("2027-01-03"), "el domingo 3 de enero");
+});
+test("poco conocida", () => {
+  const e = adaptar(entrada([], { joya: { es: true, motivo: "Casi nadie va." } }), casa);
+  assert.ok(e.joya); assert.equal(e.porque, "Casi nadie va."); assert.equal(adaptar(entrada([]), casa).joya, false);
 });

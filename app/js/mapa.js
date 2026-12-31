@@ -4,11 +4,12 @@ const L = window.L;
 const CIUDADES = [["A Coruña", 43.375, -8.45, 8, "izquierda"], ["Santiago", 42.88, -8.545, 8], ["Ferrol", 43.49, -8.225, 9], ["Lugo", 43.01, -7.556, 8], ["Vigo", 42.23, -8.72, 8], ["Pontevedra", 42.433, -8.645, 9], ["Ourense", 42.336, -7.864, 8], ["Oviedo", 43.361, -5.85, 7], ["León", 42.599, -5.571, 7], ["Santander", 43.462, -3.81, 7], ["Braga", 41.55, -8.42, 8], ["Madrid", 40.417, -3.704, 5], ["Lisboa", 38.722, -9.139, 5], ["Osaka", 34.69, 135.5, 7], ["Nagoya", 35.18, 136.9, 7], ["Venecia", 45.44, 12.33, 7], ["Innsbruck", 47.265, 11.393, 7], ["Fez", 34.03, -5, 6], ["Casablanca", 33.57, -7.59, 6], ["San José", 9.93, -84.08, 7]];
 const PAISES = [["España", 40.2, -3.9], ["Portugal", 39.6, -8.2], ["Francia", 46.8, 2.4], ["Marruecos", 32.4, -6.2], ["Italia", 43, 12.4], ["Islandia", 64.9, -18.6], ["Japón", 36.6, 138.2], ["Costa Rica", 10.1, -84.2], ["Brasil", -10, -52], ["Estados Unidos", 39.5, -99], ["Canadá", 58, -105], ["China", 34, 103], ["India", 22, 79], ["Australia", -25, 134], ["Argentina", -36, -65]];
 const MARES = [["Océano Atlántico", 43.9, -9.4, 7, 9], ["Océano Atlántico", 38, -38, 2, 5], ["Mar Cantábrico", 44.3, -5, 6, 8], ["Océano Pacífico", 10, -150, 2, 4], ["Océano Índico", -18, 78, 2, 4]];
+export const GEMA = "M6.5 4h11L22 10 12 21 2 10zM7.6 6l-2 3h12.800l-2-3z";
 export const icono = (d, t = 20) => `<svg viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${d}"/></svg>`;
 const esc = t => String(t).replace(/[&<>"']/g, x => `&#${x.charCodeAt()};`);
 const suave = () => !matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-export function crearMapa(nodo, { teselas = true, alElegir, alSenalar, alMover }) {
+export function crearMapa(nodo, { teselas = true, esJoya = () => false, alElegir, alSenalar, alMover }) {
   const mapa = L.map(nodo, { zoomControl: false, minZoom: 2, maxZoom: teselas ? 17 : 13, zoomSnap: .5, worldCopyJump: true, maxBounds: [[-75, -260], [84, 260]], attributionControl: false });
   L.control.attribution({ prefix: false }).addAttribution('Natural Earth · © IGN España').addTo(mapa);
   L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
@@ -62,10 +63,10 @@ export function crearMapa(nodo, { teselas = true, alElegir, alSenalar, alMover }
   function pintar(lista) {
     grupo.clearLayers(); rutas.clearLayers(); puntos = new Map();
     for (const e of lista) {
-      const [, color, d] = TIPOS[e.tipos[0]], sitios = latlon(e), linea = [];
+      const [, color, d] = TIPOS[e.tipos[0]], gema = esJoya(e) ? `<i class="gema">${icono(GEMA, 13)}</i>` : "", sitios = latlon(e), linea = [];
       if (!sitios.length) continue;
       // Una lista son sitios sueltos: un punto por sitio. Una ruta sale de su primera parada.
-      const ms = (e.lista ? sitios : sitios.slice(0, 1)).map(p => L.marker(p, { title: e.titulo, alt: e.titulo, riseOnHover: true, icon: L.divIcon({ className: "punto", html: `<span style="--c:${color}">${icono(d, 19)}</span>`, iconSize: [40, 40] }) }));
+      const ms = (e.lista ? sitios : sitios.slice(0, 1)).map(p => L.marker(p, { title: e.titulo, alt: e.titulo, riseOnHover: true, icon: L.divIcon({ className: "punto", html: `<span style="--c:${color}">${icono(d, 19)}</span>${gema}`, iconSize: [40, 40] }) }));
       const sucesos = o => o.on("click", () => alElegir(e.id)).on("mouseover", () => alSenalar(e.id)).on("mouseout", () => alSenalar(null));
       ms.forEach(sucesos);
       if (!e.lista && sitios.length > 1) {

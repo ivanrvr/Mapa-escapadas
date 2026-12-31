@@ -93,6 +93,7 @@ def validar(datos, codigo: str) -> dict:
     if raros := [t for t in textos(datos.get("tipos")) if clave(t) not in TIPOS]:
         dudas.append("Tipos no reconocidos: " + ", ".join(raros))
     dur, est, ruta, ninos = (objeto(datos.get(k)) for k in ("duracion", "estimado", "ruta", "ninos"))
+    joya = objeto(datos.get("joya"))
     fecha = texto(datos.get("fecha_reel"))
     return {
         "esquema": ESQUEMA, "codigo": codigo, "es_viaje": True, "coleccion": uno(datos.get("coleccion"), COLECCIONES),
@@ -108,6 +109,7 @@ def validar(datos, codigo: str) -> dict:
         "ninos": {"apto": ninos.get("apto") if isinstance(ninos.get("apto"), bool) else None,
                   "edad_minima": numero(ninos.get("edad_minima"), 18), "motivo": texto(ninos.get("motivo")),
                   "fuente": "video" if clave(ninos.get("fuente")) == "video" else "estimado"},
+        "joya": {"es": joya.get("es") is True, "motivo": texto(joya.get("motivo"))},
         "epoca": elegidos(datos.get("epoca"), EPOCAS), "avisos": textos(datos.get("avisos"))[:6],
         "lugares": lugares, "dudas": dudas, "descripcion_original": texto(datos.get("descripcion_original")),
     }

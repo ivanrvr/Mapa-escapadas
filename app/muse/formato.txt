@@ -21,6 +21,7 @@ Por cada vídeo de viajes, escapadas, rutas o sitios que visitar, crea dos archi
   "estimado": {"horas": 4, "dias": null},
   "ruta": {"km": null, "desnivel": null, "dificultad": null, "circular": null},
   "ninos": {"apto": true, "edad_minima": null, "motivo": "", "fuente": "estimado"},
+  "joya": {"es": false, "motivo": null},
   "epoca": ["primavera", "verano"],
   "avisos": [],
   "lugares": [
@@ -55,6 +56,7 @@ RESTO DE CAMPOS
 - En "duracion" y "ruta" pon solo lo que diga el vídeo; si no lo dice, null. En "estimado" sí debes dar tu mejor estimación, sin contar el viaje desde casa: horas si se hace en un día, días si son más.
 - "km" (el recorrido a pie, en bici o en coche) y "desnivel" (en metros) son números. "dificultad": facil, media o dificil.
 - "ninos": viajamos con niños, así que es importante. Si el vídeo lo dice, úsalo y pon "fuente": "video". Si no, valóralo tú con los kilómetros, el desnivel, las alturas y el tipo de plan, y pon "fuente": "estimado". "motivo": una frase útil para unos padres (distancia, barandillas, carrito, edad). No escribas «el vídeo no lo indica»: si de verdad no se puede valorar, "apto": null y "motivo": null.
+- "joya": "es": true solo si el plan completo es poco conocido: lo hace sobre todo gente de la zona, sale poco en guías y no suele haber turismo masivo. Decídelo tú; no basta con que el vídeo diga «joya oculta» o «lugar secreto». Los Lagos de Covadonga o la playa de las Catedrales no lo son nunca. Los restaurantes, hoteles y listas que mezclan sitios famosos, tampoco. "motivo": una frase concreta que lo explique. Si dudas, false y null.
 - "epoca": primavera, verano, otono, invierno. Lista vacía si vale todo el año.
 - "avisos": como mucho 4, breves: reservas, mareas, permisos, cortes, peligros. Solo los que diga el vídeo o los que sean muy conocidos.
 - "fecha_reel": la fecha de publicación (AAAA-MM-DD). Si el conector no la da, null.

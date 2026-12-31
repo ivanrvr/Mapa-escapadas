@@ -1,12 +1,12 @@
-import { crearMapa, icono } from "./mapa.js";
-import { alCambiar, estado, foto, iniciar, marcar, misMarcas, otros, sincronizar, ubicar } from "./datos.js";
+import { GEMA, crearMapa, icono } from "./mapa.js";
+import { alCambiar, esJoya, estado, foto, iniciar, marcar, misMarcas, otros, sincronizar, ubicar } from "./datos.js";
 import { abrirAjustes, esc, porRevisar, textos } from "./ajustes.js";
-import { TIEMPOS, TIPOS, cerca, edadNinos, filtrar, situadas, textoIA, trayecto } from "./logica.js";
+import { TIEMPOS, TIPOS, cerca, edadNinos, elDia, filtrar, situadas, textoIA, trayecto } from "./logica.js";
 import { portada } from "./portadas.js";
 
 const $ = s => document.querySelector(s);
 const movil = matchMedia("(max-width:759px)");
-const f = { tiempo: "", ganas: [], horas: 0, texto: "", ninos: false }, mias = { apetece: false, nuevas: false };
+const f = { tiempo: "", ganas: [], horas: 0, texto: "", ninos: false }, mias = { apetece: false, nuevas: false, joyas: false, recientes: false };
 const de = id => estado.escapadas.find(e => e.id === id);
 const guardado = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem("escapadas-" + k)) : localStorage.setItem("escapadas-" + k, JSON.stringify(v)); } catch { return null; } };
 let plan = guardado("plan") ?? [], elegida = null, previa = null, destacada = 0, soloVistas = true;
@@ -23,18 +23,19 @@ async function ponerFoto(n) {
 }
 const fotos = (raiz = document) => raiz.querySelectorAll("img[data-foto]:not([src])").forEach(n => vigia.observe(n));
 const camino = e => e.aprox && e.horas ? trayecto(e.horas).replace(" de casa", " aprox.") : trayecto(e.horas);
-const todasFiltradas = () => filtrar(estado.escapadas, f).filter(e => { const x = misMarcas(e.id); return !x.oculta && (!mias.apetece || x.apetece) && (!mias.nuevas || !x.fuimos); }).sort((a, b) => b.orden.localeCompare(a.orden));
+const todasFiltradas = () => filtrar(estado.escapadas, f).filter(e => { const x = misMarcas(e.id); return !x.oculta && (!mias.apetece || x.apetece) && (!mias.nuevas || !x.fuimos) && (!mias.joyas || esJoya(e)) && (!mias.recientes || e.nueva); }).sort((a, b) => b.orden.localeCompare(a.orden));
 
 // --- Piezas
 const etiquetas = e => e.tipos.map(t => `<span class="tipo" style="--c:${TIPOS[t][1]}">${icono(TIPOS[t][2], 15)}${TIPOS[t][0]}</span>`).join("");
+const sellos = e => (e.nueva ? `<span class="sello nueva">Nuevo</span>` : "") + (esJoya(e) ? `<span class="sello">${icono(GEMA, 15)}Poco conocido</span>` : "");
 const linea = e => `${camino(e)} · ${e.dura}`;
 const pasos = e => !e.lista && e.paradas.length > 1 ? `${e.ruta === "a pie" ? "Ruta a pie" : `Ruta en ${e.ruta}`}, ${e.paradas.length} paradas` : "";
 const botonPlan = (e, texto) => { const si = plan.includes(e.id); return `<button class="plan" data-plan="${e.id}" aria-pressed="${si}" aria-label="${si ? "Quitar del plan" : "Añadir al plan"}: ${esc(e.titulo)}">${icono(si ? OK : MAS)}${texto ? `<span>${si ? "En el plan" : "Al plan"}</span>` : ""}</button>`; };
-const grande = e => `<article class="cartel" data-id="${e.id}">${imagen(e, true)}<button class="abrir" data-abrir="${e.id}"><small>${linea(e)}</small><b>${esc(e.titulo)}</b><span>${esc(e.zona)}</span></button>${botonPlan(e)}</article>`;
-const ficha = e => `<article class="ficha" data-id="${e.id}">${imagen(e)}<button class="abrir" data-abrir="${e.id}"><b>${esc(e.titulo)}</b><span>${linea(e)}</span>${pasos(e) ? `<span class="pasos">${pasos(e)}</span>` : ""}</button><div class="tipos">${etiquetas(e)}</div>${botonPlan(e)}</article>`;
+const grande = e => `<article class="cartel" data-id="${e.id}">${imagen(e, true)}<button class="abrir" data-abrir="${e.id}"><small>${linea(e)}</small><b>${esc(e.titulo)}</b><span>${esc(e.zona)}</span></button><div class="sellos">${sellos(e)}</div>${botonPlan(e)}</article>`;
+const ficha = e => `<article class="ficha" data-id="${e.id}">${imagen(e)}<button class="abrir" data-abrir="${e.id}"><b>${esc(e.titulo)}</b><span>${linea(e)}</span>${pasos(e) ? `<span class="pasos">${pasos(e)}</span>` : ""}</button><div class="tipos">${sellos(e)}${etiquetas(e)}</div>${botonPlan(e)}</article>`;
 
 // --- Mapa
-const m = crearMapa($("#mapa"), {
+const m = crearMapa($("#mapa"), { esJoya,
   alElegir: id => abrir(id), alMover: () => { if (!elegida) lista(); },
   alSenalar: id => { m.senalar(id); document.querySelectorAll("#lista [data-id]").forEach(n => n.classList.toggle("senalada", n.dataset.id === id)); },
 });
@@ -51,6 +52,18 @@ function lista() {
     + resto.map(ficha).join("") + (fuera ? `<button class="fuera" id="fuera">Hay ${fuera} más fuera del mapa <b>Verlas</b></button>` : "");
   fotos($("#lista"));
 }
+/** Las novedades se ven siempre, caigan donde caigan, salvo que se esté filtrando. */
+function novedades() {
+  const l = estado.escapadas.filter(e => e.nueva && !misMarcas(e.id).oculta).sort((a, b) => b.agregada.localeCompare(a.agregada) || b.orden.localeCompare(a.orden));
+  $("[data-filtro=recientes]").hidden = !l.length && !mias.recientes;
+  const libre = !f.tiempo && !f.ganas.length && !f.horas && !f.texto && !f.ninos && !Object.values(mias).some(Boolean);
+  $("#novedades").hidden = !l.length || !libre;
+  if ($("#novedades").hidden) return;
+  const ultima = l.filter(e => e.agregada === l[0].agregada).length;
+  $("#novedades p").textContent = `${ultima} ${ultima === 1 ? "añadido" : "añadidos"} ${elDia(l[0].agregada)}${l.length > ultima ? ` y ${l.length - ultima} de la semana anterior` : ""}`;
+  $("#novedades div").innerHTML = l.map(e => `<button data-abrir="${e.id}" data-id="${e.id}">${imagen(e)}<b>${esc(e.titulo)}</b><span>${camino(e)}</span></button>`).join("");
+  fotos($("#novedades"));
+}
 function aplicar(encuadra = true) {
   document.querySelectorAll("[data-tiempo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tiempo === f.tiempo));
   document.querySelectorAll("[data-gana]").forEach(b => b.setAttribute("aria-pressed", f.ganas.includes(b.dataset.gana)));
@@ -60,7 +73,7 @@ function aplicar(encuadra = true) {
   if (elegida) cerrar(false);
   m.pintar(todas);
   if (encuadra && todas.length) m.encuadrarLista(todas);
-  lista();
+  novedades(); lista();
 }
 
 // --- Detalle
@@ -77,13 +90,14 @@ function abrir(id, foco = true) {
     <div class="cuerpo">
       <div class="acciones"><a class="boton" target="_blank" rel="noopener" href="${esc(e.enlace)}">${icono(VER)}Ver el vídeo</a>${destino ? `<a class="boton claro" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}">${icono(IR)}Cómo llegar</a>` : ""}${botonPlan(e, true)}</div>
       <p class="entrada">${esc(e.resumen)}</p>
-      <div class="tipos">${etiquetas(e)}${e.dato ? `<span class="dato">${esc(e.dato)}</span>` : ""}</div>
+      <div class="tipos">${sellos(e)}${etiquetas(e)}${e.dato ? `<span class="dato">${esc(e.dato)}</span>` : ""}</div>
       ${e.paradas.length > 1 ? `<section><h3>${e.lista ? "Los sitios" : e.ruta === "a pie" ? "La ruta a pie" : `La ruta en ${e.ruta}`}</h3><ol class="paradas${e.lista ? " sueltos" : ""}" style="--c:${TIPOS[e.tipos[0]][1]}">${e.paradas.map((p, i) => `<li><button data-ir="${i}"><span>${esc(p[0])}${nota(p)}</span></button></li>`).join("")}</ol></section>` : ""}
+      ${esJoya(e) ? `<section class="consejo joya"><h3>Poco conocido</h3><p>${esc(e.joya && e.porque || "Lo habéis marcado vosotros.")}</p></section>` : ""}
       ${e.ninos ? `<section class="consejo ninos"><h3>Con niños</h3><p>${esc(e.ninos)}${e.ninosVideo ? "" : " <small>Estimado: el vídeo no lo dice.</small>"}</p></section>` : ""}
       ${e.epoca ? `<section><h3>Cuándo ir</h3><p>${esc(e.epoca)}</p></section>` : ""}
       ${e.avisos.length ? `<section class="consejo antes"><h3>Antes de salir</h3><ul>${e.avisos.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>` : ""}
       ${["a pie", "bici"].includes(e.ruta) ? `<p><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`site:wikiloc.com ${e.titulo}`)}">Buscar el recorrido en Wikiloc</a></p>` : ""}
-      <div class="nuestras"><button data-marca="apetece" aria-pressed="${!!mia.apetece}">${icono(CORAZON)}Me apetece</button><button data-marca="fuimos" aria-pressed="${!!mia.fuimos}">${icono(OK)}Ya fuimos</button></div>
+      <div class="nuestras"><button data-marca="apetece" aria-pressed="${!!mia.apetece}">${icono(CORAZON)}Me apetece</button><button data-marca="fuimos" aria-pressed="${!!mia.fuimos}">${icono(OK)}Ya fuimos</button><button data-joya aria-pressed="${!!esJoya(e)}">${icono(GEMA)}Poco conocido</button></div>
       ${tambien.length ? `<p class="coincide">${icono(CORAZON, 18)} A ${esc(tambien.join(" y "))} también le apetece.</p>` : ""}
       <label class="notas">Vuestras notas<textarea id="nota" rows="2" maxlength="2000" placeholder="Dónde aparcar, qué repetiríais…">${esc(mia.nota)}</textarea></label>
       ${n.length ? `<section><h3>Ya que estáis por allí</h3><div class="cercanas">${n.slice(0, 4).map(([k, o]) => `<button data-abrir="${o.id}" data-id="${o.id}">${imagen(o)}<b>${esc(o.titulo)}</b><span>${k < 1 ? "Al lado" : `A ${Math.round(k)} km`}</span></button>`).join("")}</div></section>` : ""}
@@ -165,7 +179,9 @@ document.addEventListener("click", async ev => {
   else if (d.abrir) { $("#ajustes").close(); abrir(d.abrir); }
   else if (d.ir) { const p = de(elegida).paradas[d.ir]; if (p[1] == null) return avisar("Este sitio aún no está en el mapa. Colócalo desde Ajustes."); m.encuadrar([[p[1], p[2]]], Math.max(12, m.mapa.getZoom())); m.parada(+d.ir); }
   else if (d.marca) { const v = !misMarcas(elegida)[d.marca]; b.setAttribute("aria-pressed", v); marcar(elegida, { [d.marca]: v }); }
-  else if (d.filtro) { if (d.filtro === "ninos") f.ninos = !f.ninos; else mias[d.filtro] = !mias[d.filtro]; aplicar(false); }
+  else if ("joya" in d) { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); marcar(elegida, { joya: v }); avisar(v ? "Marcado como poco conocido." : "Ya no sale como poco conocido."); }
+  else if (d.filtro) { if (d.filtro === "ninos") f.ninos = !f.ninos; else mias[d.filtro] = !mias[d.filtro]; aplicar(d.filtro === "recientes" && mias.recientes); }
+  else if (b.id === "ver-novedades") { mias.recientes = true; aplicar(); }
   else if ("ocultar" in d) { marcar(elegida, { oculta: true }); aplicar(false); avisar("Quitada del mapa."); }
   else if (d.muse) { const t = textos[d.muse], fm = textos.formato; if (!t || !fm) return avisar("El texto aún no ha cargado. Prueba en unos segundos."); try { await navigator.clipboard.writeText(`${t}\n${fm}`); avisar("Copiado. Pégalo en Muse."); } catch { avisar("No he podido copiarlo. Inténtalo otra vez."); } }
   else if (d.candidato) { const c = porRevisar().find(x => x.clave === d.clave).candidatos[d.candidato]; await ubicar(d.clave, c.lat, c.lon); abrirAjustes(); }
@@ -174,7 +190,7 @@ document.addEventListener("click", async ev => {
   else if (b.id === "volver") cerrar();
   else if (b.id === "otra") { destacada++; lista(); $("#panel-lista").scrollTo({ top: 0 }); }
   else if (b.id === "fuera") m.encuadrarLista(todasFiltradas());
-  else if (b.id === "limpiar") { Object.assign(f, { tiempo: "", ganas: [], horas: 0, texto: "", ninos: false }); mias.apetece = mias.nuevas = false; $("#buscar").value = ""; $("#horas").value = "0"; aplicar(); }
+  else if (b.id === "limpiar") { Object.assign(f, { tiempo: "", ganas: [], horas: 0, texto: "", ninos: false }); for (const k in mias) mias[k] = false; $("#buscar").value = ""; $("#horas").value = "0"; aplicar(); }
   else if (b.id === "plegar") plegar(!document.body.classList.contains("plegado"));
   else if (b.id === "preparar") dialogo();
   else if (b.id === "vaciar") { plan = []; pintarPlan(); }
@@ -213,7 +229,7 @@ function refrescar() {
   if (nueva === firma && estado.escapadas.length) return;
   firma = nueva;
   const todas = todasFiltradas();
-  m.pintar(todas); lista(); pintarPlan();
+  m.pintar(todas); novedades(); lista(); pintarPlan();
 }
 alCambiar(refrescar);
 await iniciar().catch(() => {});

@@ -274,3 +274,9 @@ def test_baleares_en_avion_aunque_ya_tuviera_minutos():
     cache = {"palma": {"lat": 39.57, "lon": 2.65, "medido": [43.0, -8.0, 39.57, 2.65], "minutos": 1150}, "valencia": {"lat": 39.47, "lon": -0.38}}
     calcular(None, casa, cache)
     assert cache["palma"]["minutos"] is None and cache["valencia"]["minutos"] > 300
+
+
+def test_poco_conocida_llega_al_indice(base):
+    meter(base, viaje(joya={"es": True, "motivo": "Solo va gente de la zona."}), viaje("FGHIJ12345", joya="sí"))
+    procesar(base, Red())
+    assert {e["codigo"]: e["joya"]["es"] for e in leer(base)["escapadas"]} == {"ABCDE12345": True, "FGHIJ12345": False}

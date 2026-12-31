@@ -17,6 +17,8 @@ function recomponer() {
   estado.escapadas = estado.indice.map(e => adaptar(e, estado.config, ubicaciones));
 }
 export const misMarcas = id => estado.todasMarcas?.[estado.conexion?.persona]?.[id] ?? {};
+/** Poco conocida: manda lo que digas tú; después, lo que diga otra persona; si nadie dice nada, lo que venga de Muse. */
+export const esJoya = e => misMarcas(e.id).joya ?? Object.values(estado.todasMarcas ?? {}).map(m => m[e.id]?.joya).find(v => v !== undefined) ?? e.joya;
 /** Nombres de las demás personas que han marcado una escapada. */
 export const otros = (id, marca) => Object.entries(estado.todasMarcas ?? {}).filter(([p, m]) => p !== estado.conexion?.persona && m[id]?.[marca]).map(([p]) => p[0].toUpperCase() + p.slice(1));
 
