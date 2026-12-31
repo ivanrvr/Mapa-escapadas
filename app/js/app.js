@@ -1,7 +1,7 @@
 import { crearMapa, icono } from "./mapa.js";
 import { alCambiar, estado, foto, iniciar, marcar, misMarcas, otros, sincronizar, ubicar } from "./datos.js";
 import { abrirAjustes, esc, porRevisar, textos } from "./ajustes.js";
-import { TIEMPOS, TIPOS, cerca, filtrar, situadas, textoIA, trayecto } from "./logica.js";
+import { TIEMPOS, TIPOS, cerca, edadNinos, filtrar, situadas, textoIA, trayecto } from "./logica.js";
 import { portada } from "./portadas.js";
 
 const $ = s => document.querySelector(s);
@@ -121,7 +121,7 @@ function dialogo() {
   if (!es.length) return $("#ia").close();
   $("#ia-titulo").textContent = es.length === 1 ? "Preparar la escapada" : "¿Cuál elegimos?";
   $("#comparar").innerHTML = es.map(e => `<article>${imagen(e)}<h3>${esc(e.titulo)}</h3><dl><dt>Trayecto</dt><dd>${camino(e)}</dd><dt>Duración</dt><dd>${esc(e.dura)}</dd><dt>Época</dt><dd>${esc(e.epoca || "Sin indicar")}</dd><dt>Niños</dt><dd>${esc(e.ninos || "Sin indicar")}</dd></dl><button data-plan="${e.id}" class="quitar" aria-label="Quitar ${esc(e.titulo)}">Quitar</button></article>`).join("");
-  $("#texto-ia").value = textoIA(es, f.tiempo, estado.escapadas, estado.config.casa?.nombre ?? "casa");
+  $("#texto-ia").value = textoIA(es, f.tiempo, estado.escapadas, estado.config.casa?.nombre ?? "casa", edadNinos(estado.config));
   fotos($("#comparar"));
   if (!$("#ia").open) $("#ia").showModal();
 }

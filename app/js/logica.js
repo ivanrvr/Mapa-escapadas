@@ -47,6 +47,12 @@ function zona(ps) {
   if (municipios.length === 1) return distintos([municipios[0], regiones[0], fuera]).join(", ");
   return distintos([regiones.length > 3 ? "Varias zonas" : unir(regiones), fuera]).join(", ") || "Sin sitio claro";
 }
+/** Edad actual del más pequeño, a partir de config.ninos = { edades: [n], en: "AAAA-MM" }. */
+export function edadNinos({ ninos } = {}, hoy = new Date()) {
+  if (!Array.isArray(ninos?.edades) || !ninos.edades.length) return null;
+  const [a, m] = String(ninos.en ?? "").split("-").map(Number);
+  return Math.min(...ninos.edades) + (a && m ? Math.max(0, Math.floor((hoy.getFullYear() * 12 + hoy.getMonth() + 1 - a * 12 - m) / 12)) : 0);
+}
 /** Convierte una entrada del índice en lo que pintan el mapa, la lista y la ficha. */
 export function adaptar(e, config = {}, ubicaciones = {}) {
   const casa = config.casa && [0, config.casa.lat, config.casa.lon];
@@ -62,14 +68,14 @@ export function adaptar(e, config = {}, ubicaciones = {}) {
   });
   const min = paradas.map(p => p[3]).filter(p => p.minutos !== undefined), porTierra = min.filter(p => p.minutos !== null).sort((a, b) => a.minutos - b.minutos);
   const horas = porTierra.length ? porTierra[0].minutos / 60 : min.length ? null : undefined;
-  const lista = e.formato === "lista" && paradas.length > 1, d = duracion(e), r = e.ruta ?? {}, n = e.ninos ?? {};
+  const lista = e.formato === "lista" && paradas.length > 1, d = duracion(e), r = e.ruta ?? {}, n = e.ninos ?? {}, edad = edadNinos(config), pronto = edad !== null && n.edad_minima > edad;
   const dias = d.horas && d.horas <= 10 ? `Unas ${num(d.horas)} h` : d.dias === .5 ? "Medio día" : d.dias ? `${num(d.dias)} ${d.dias === 1 ? "día" : "días"}` : "Duración sin indicar";
   const tipos = (paradas.length > 1 ? DE_VARIOS : PRINCIPAL).filter(t => e.tipos.includes(t));
   return {
     id: e.codigo, coleccion: e.coleccion, titulo: e.titulo, zona: zona(e.paradas), tipos: tipos.length ? tipos : ["naturaleza"], horas, aprox: !!porTierra[0]?.aprox,
     dura: lista ? `${paradas.length} sitios` : dias, cabe: encaja(horas, d.dias, lista), lista, ruta: lista ? "" : { senderismo: "a pie", bici: "bici" }[e.actividad] ?? "coche",
     dato: [r.km && `${num(r.km)} km`, r.desnivel && `${num(r.desnivel)} m de desnivel`, r.dificultad && `dificultad ${{ facil: "fácil", media: "media", dificil: "alta" }[r.dificultad] ?? r.dificultad}`, r.circular && "circular"].filter(Boolean).join(" · "),
-    resumen: e.resumen ?? "", apto: n.apto ?? null, ninos: [n.apto === false && "Mejor sin niños pequeños.", n.edad_minima && `A partir de ${n.edad_minima} años.`, n.motivo].filter(Boolean).join(" "), ninosVideo: n.fuente === "video",
+    resumen: e.resumen ?? "", apto: pronto ? false : n.apto ?? null, ninos: [n.apto === false && "Mejor sin niños pequeños.", n.edad_minima && `A partir de ${n.edad_minima} años.${pronto ? ` Los vuestros tienen ${edad}: mejor más adelante.` : ""}`, n.motivo].filter(Boolean).join(" "), ninosVideo: n.fuente === "video",
     epoca: (t => t && t[0].toUpperCase() + t.slice(1))(unir((e.epoca ?? []).map(x => EPOCAS[x] ?? x))), avisos: e.avisos ?? [], autor: e.autor ?? "", enlace: e.enlace,
     fecha: e.fecha_reel ? `${MESES[+e.fecha_reel.slice(5, 7) - 1]} de ${e.fecha_reel.slice(0, 4)}` : "", orden: e.fecha_reel ?? "", paradas, tambien: e.tambien ?? [], revisar: e.revisar ?? [],
   };
@@ -88,8 +94,8 @@ export function km([, a, b], [, c, d]) {
 }
 export const cerca = (e, lista, maximo = 70) => lista.filter(o => o !== e)
   .map(o => [Math.min(...situadas(e).flatMap(p => situadas(o).map(q => km(p, q)))), o]).filter(([d]) => d <= maximo).sort((a, b) => a[0] - b[0]);
-export function textoIA(elegidas, tiempo, todas, origen) {
-  return `Ayúdanos a preparar una escapada en familia, con niños, saliendo de ${origen}.
+export function textoIA(elegidas, tiempo, todas, origen, edad = null) {
+  return `Ayúdanos a preparar una escapada en familia, con niños${edad === null ? "" : ` de ${edad} años`}, saliendo de ${origen}.
 Tiempo disponible: ${tiempo ? TIEMPOS[tiempo].toLowerCase() : "dinos cuánto hace falta"}.
 
 ${elegidas.length > 1 ? "Estamos dudando entre estas opciones, que guardamos de vídeos de Instagram:" : "Partimos de esta idea, que guardamos de un vídeo de Instagram:"}

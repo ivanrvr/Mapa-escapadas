@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adaptar, aplicarOp, cerca, encaja, filtrar, textoIA, trayecto } from "../app/js/logica.js";
+import { adaptar, aplicarOp, cerca, edadNinos, encaja, filtrar, textoIA, trayecto } from "../app/js/logica.js";
 import { ESCAPADAS } from "./ejemplos.js";
 
 const ids = f => filtrar(ESCAPADAS, f).map(e => e.id);
@@ -43,3 +43,11 @@ test("para qué escapada sirve", () => {
   for (const h of [undefined, null, .2, 2, 5, 9]) for (const d of [null, .5, 1, 2, 3, 7]) assert.ok(encaja(h, d, false).length);
 });
 test("los cambios se suman a lo que ya había", () => assert.deepEqual([{ clave: "x", valor: { nota: "b" } }].reduce(aplicarOp, { x: { apetece: true }, y: {} }), { x: { apetece: true, nota: "b" }, y: {} }));
+test("la edad de los niños avanza sola y manda en el filtro", () => {
+  const ninos = { edades: [3, 7], en: "2020-06" };
+  assert.deepEqual(["2020-06-20", "2021-05-20", "2021-06-20", "2025-07-01"].map(f => edadNinos({ ninos }, new Date(f))), [3, 3, 4, 8]);
+  assert.equal(edadNinos({}), null);
+  const con = min => adaptar(entrada([parada("A", 43.5, -7, 80)], { ninos: { apto: true, edad_minima: min } }), { ...casa, ninos: { edades: [5] } });
+  assert.deepEqual([null, 5, 6].map(m => con(m).apto), [true, true, false]);
+  assert.match(con(6).ninos, /mejor más adelante/); assert.match(textoIA([con(5)], "", [], "Lugo", 5), /con niños de 5 años/);
+});
