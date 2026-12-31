@@ -266,3 +266,11 @@ def test_solo_se_reintentan_los_dudosos():
     cache = {clave_lugar(ls[0]): {"reglas": situar.REGLAS, "confianza": "alta"}, clave_lugar(ls[1]): {"reglas": situar.REGLAS, "confianza": "dudosa"}}
     assert situar.situar_todos(_mapa(), [{"lugares": ls}], cache)["situados"] == 1
     assert situar.situar_todos(_mapa(), [{"lugares": ls}], cache)["situados"] == 0
+
+
+def test_baleares_en_avion_aunque_ya_tuviera_minutos():
+    from procesador.distancias import calcular
+    casa = {"lat": 43.0, "lon": -8.0}
+    cache = {"palma": {"lat": 39.57, "lon": 2.65, "medido": [43.0, -8.0, 39.57, 2.65], "minutos": 1150}, "valencia": {"lat": 39.47, "lon": -0.38}}
+    calcular(None, casa, cache)
+    assert cache["palma"]["minutos"] is None and cache["valencia"]["minutos"] > 300
