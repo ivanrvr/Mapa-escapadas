@@ -53,6 +53,8 @@ export function edadNinos({ ninos } = {}, hoy = new Date()) {
   const [a, m] = String(ninos.en ?? "").split("-").map(Number);
   return Math.min(...ninos.edades) + (a && m ? Math.max(0, Math.floor((hoy.getFullYear() * 12 + hoy.getMonth() + 1 - a * 12 - m) / 12)) : 0);
 }
+// Igual que en procesador/distancias.py.
+const enBaleares = p => p.lat > 38.6 && p.lat < 40.15 && p.lon > 1.1 && p.lon < 4.4;
 /** Convierte una entrada del índice en lo que pintan el mapa, la lista y la ficha. */
 export function adaptar(e, config = {}, ubicaciones = {}) {
   const casa = config.casa && [0, config.casa.lat, config.casa.lon];
@@ -62,7 +64,7 @@ export function adaptar(e, config = {}, ubicaciones = {}) {
     let min = q.minutos, aprox = q.minutos_aprox;
     if (min == null && q.lat != null) {
       const recta = casa ? km(casa, [0, q.lat, q.lon]) : null;
-      min = recta === null ? undefined : recta > 1100 ? null : Math.round(recta * 1.35 / 72 * 60) + 5; aprox = true;
+      min = recta === null ? undefined : recta > 1100 || enBaleares(q) ? null : Math.round(recta * 1.35 / 72 * 60) + 5; aprox = true;
     }
     return [q.nombre, q.lat, q.lon, { ...q, minutos: q.lat == null ? undefined : min, aprox }];
   });

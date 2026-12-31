@@ -51,3 +51,7 @@ test("la edad de los niños avanza sola y manda en el filtro", () => {
   assert.deepEqual([null, 5, 6].map(m => con(m).apto), [true, true, false]);
   assert.match(con(6).ninos, /mejor más adelante/); assert.match(textoIA([con(5)], "", [], "Lugo", 5), /con niños de 5 años/);
 });
+test("Baleares es en avión", () => {
+  assert.equal(adaptar(entrada([parada("Palma", 39.57, 2.65, null)]), casa).horas, null);
+  assert.ok(adaptar(entrada([parada("Valencia", 39.47, -0.38, null)]), casa).horas > 3);
+});
